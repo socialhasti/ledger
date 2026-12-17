@@ -42,7 +42,7 @@ REQUIRE_EMAIL_VERIFICATION = "false"
 [[env.staging.d1_databases]]
 binding = "DB"
 database_name = "stockout-ledger-staging"
-database_id = "REPLACE_WITH_STAGING_D1_DATABASE_ID"
+database_id = "1386b9e9-d85c-4be4-a0e5-722f58ad6c82"
 migrations_dir = "migrations"
 
 # Production environment (Cloudflare Pages main branch)
