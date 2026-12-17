@@ -1,0 +1,4 @@
+# Workspace roles
+Owner manages membership, data, restore, export and ownership. Admin manages ledger and backups, no ownership transfer by default. Editor adds/edits permitted records, no destructive bulk restore or user management. Viewer reads permitted data only. Guest is local-only, not a server role. Each signup creates a private workspace. Invitations explicit, expiring, revocable and scoped. Sharing is opt-in. Developer access to infrastructure is distinct from app membership. For full-snapshot writes, server must validate role-specific changes or restrict writes to owner/admin until operation-level enforcement exists. Test all permissions.
+
+Approved scope: 17 December 2026. Original W4 HTML is the source of truth. Do not replace its UI, workflows, calculations or features. Public repository contains code and synthetic fixtures only. No live deployment until acceptance tests pass.

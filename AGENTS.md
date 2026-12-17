@@ -1,0 +1,4 @@
+# Mandatory agent instructions
+Read every MD and inspect the complete original HTML before editing. Inventory DOM, event handlers, storage, calculations, import/export, print and reports. Create a baseline commit and screenshots. Make small reversible patches; no framework rewrite, redesign, feature deletion, fabricated tests or production data. Preserve all storage fields and identifiers unless a tested migration is provided. Never commit secrets or real backups. Fail closed on authentication, authorization, validation and revision conflicts. Report blockers, diffs, tests and actual results. Update handoff files. Do not deploy until user approves after staging verification.
+
+Approved scope: 17 December 2026. Original W4 HTML is the source of truth. Do not replace its UI, workflows, calculations or features. Public repository contains code and synthetic fixtures only. No live deployment until acceptance tests pass.

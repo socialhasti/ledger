@@ -1,0 +1,4 @@
+# How to use these Markdown files
+Markdown (.md) is plain text with headings, lists and code blocks. Open in Notepad, VS Code or GitHub. It documents intent and reduces repeated explanations; it is not executable software. For Antigravity, extract this ZIP into a new project folder, add the original HTML in a baseline folder, and paste DEVELOPMENT-PROMPT.md into the agent. Ask it to read AGENTS, GOAL, ARCHITECTURE, SECURITY, TESTING and all other MDs before editing. For a human, begin with README and HANDOFF. Update CURRENT_STATUS, CHANGELOG, DECISIONS and CARRY_FORWARD after every milestone. Never include secrets or real data in documentation.
+
+Approved scope: 17 December 2026. Original W4 HTML is the source of truth. Do not replace its UI, workflows, calculations or features. Public repository contains code and synthetic fixtures only. No live deployment until acceptance tests pass.

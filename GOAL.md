@@ -1,0 +1,4 @@
+# Goal and non-negotiables
+Preserve the existing daily outgoing inventory and audit ledger, its appearance and every working feature. Add optional cloud mode without forcing registration. Guest users retain local autosave, offline operation, manual JSON export/import. Registered users receive isolated workspaces, autosave, backups, cross-device access and optional team roles. Divya and Hasti are example independent tenants, not hardcoded identities. Maintain original W4 backup compatibility and intentional safe replacement. Free-tier-first; no paid dependency without approval.
+
+Approved scope: 17 December 2026. Original W4 HTML is the source of truth. Do not replace its UI, workflows, calculations or features. Public repository contains code and synthetic fixtures only. No live deployment until acceptance tests pass.

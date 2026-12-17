@@ -1,0 +1,47 @@
+# Dependencies & build artifacts
+node_modules/
+.wrangler/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Secrets & environment variables
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+*.pem
+*.key
+secrets/
+
+# Local databases & runtime files
+*.sqlite
+*.sqlite3
+*.db
+*.db-shm
+*.db-wal
+
+# Real business backups & private data (NEVER commit to public repo)
+stockout_backup_*.json
+*backup*.json
+!tests/fixtures/synthetic_*.json
+*.xlsx
+*.xls
+*.csv
+!tests/fixtures/synthetic_*.csv
+private/
+local-data/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.vscode/
+.idea/
+
+# Packaged release archives
+release/
+*.zip
