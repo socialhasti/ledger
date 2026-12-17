@@ -458,4 +458,31 @@ describe('StockOut Ledger V5 — Auth, Tenant Isolation, RBAC, CAS Sync & Safe R
     expect(allowed.status).toBe(200);
     expect(allowed.data.adminEmail).toBe('admin@company.test');
   });
+
+  it('fails closed in production/staging when APP_SECRET is missing, and rejects expired sessions server-side', async () => {
+    const prodNoSecret = makeEnv(db, { APP_ENV: 'production', APP_SECRET: '' });
+    const regFail = await api(prodNoSecret, 'POST', '/api/auth/register', {
+      body: { email: 'prod@example.test', password: 'StrongPassword#1', displayName: 'Prod', workspaceName: 'Prod WS' },
+    });
+    expect(regFail.status).toBe(500);
+
+    // Register in staging with APP_SECRET and REQUIRE_EMAIL_VERIFICATION=true: hides devVerificationToken and blocks login until verified
+    const stagingEnv = makeEnv(db, { APP_ENV: 'staging', REQUIRE_EMAIL_VERIFICATION: 'true' });
+    const regStg = await registerUser(stagingEnv, 'stg@example.test', 'StrongPassword#1', 'Stg', 'Stg WS', true);
+    expect(regStg.status).toBe(201);
+    expect(regStg.data.devVerificationToken).toBeUndefined();
+
+    const unverifiedLogin = await api(stagingEnv, 'POST', '/api/auth/login', {
+      body: { email: 'stg@example.test', password: 'StrongPassword#1' },
+    });
+    expect(unverifiedLogin.status).toBe(403);
+    expect(unverifiedLogin.data.code).toBe('EMAIL_NOT_VERIFIED');
+
+    // Expire the registration session in D1 and confirm server rejects it with 401
+    await db.prepare('UPDATE sessions SET expires_at = ? WHERE user_id = ?').bind(Date.now() - 1000, regStg.userId).run();
+    const expiredCheck = await api(stagingEnv, 'GET', `/api/workspaces/${regStg.workspaceId}/ledger`, {
+      cookie: regStg.cookie,
+    });
+    expect(expiredCheck.status).toBe(401);
+  });
 });

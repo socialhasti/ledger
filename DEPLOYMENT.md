@@ -19,7 +19,7 @@
 
 ## 2. Create Cloudflare D1 Databases (Staging & Production)
 
-Log in to Cloudflare (`social.hasti@gmail.com`):
+Log in to your project Cloudflare account:
 ```powershell
 npx wrangler login
 ```

@@ -249,7 +249,17 @@ export async function issueAuthToken(db, userId, purpose, ttlMs) {
   return rawToken;
 }
 
+function checkRequiredSecret(env, jsonRes) {
+  const appEnv = String(env.APP_ENV || 'local').toLowerCase();
+  if ((appEnv === 'production' || appEnv === 'staging') && !env.APP_SECRET) {
+    return jsonRes({ error: 'Server authentication secret is not configured.' }, 500);
+  }
+  return null;
+}
+
 export async function handleRegister(request, env, jsonRes) {
+  const secretErr = checkRequiredSecret(env, jsonRes);
+  if (secretErr) return secretErr;
   const ip = getClientIp(request);
   const rl = await checkRateLimit(env.DB, `reg:${ip}`, 10, 15 * 60 * 1000);
   if (!rl.allowed) {
@@ -349,6 +359,8 @@ export async function handleRegister(request, env, jsonRes) {
 }
 
 export async function handleLogin(request, env, jsonRes) {
+  const secretErr = checkRequiredSecret(env, jsonRes);
+  if (secretErr) return secretErr;
   const ip = getClientIp(request);
   const ipRl = await checkRateLimit(env.DB, `login_ip:${ip}`, 20, 15 * 60 * 1000);
   if (!ipRl.allowed) {
@@ -551,6 +563,8 @@ export async function handleForgotPassword(request, env, jsonRes) {
 }
 
 export async function handleResetPassword(request, env, jsonRes) {
+  const secretErr = checkRequiredSecret(env, jsonRes);
+  if (secretErr) return secretErr;
   let body;
   try {
     body = await request.json();

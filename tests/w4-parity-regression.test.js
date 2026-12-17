@@ -104,9 +104,9 @@ describe('W4 Baseline Parity, Calculations, Offline Shell & Backup 3.0 Compatibi
   });
 
   it('validates local private backup smoke test outside public repo if present', () => {
-    const privateBackupPath = 'F:\\Tools\\LEDGER\\made by gemini\\backup JSON- STOCK LEDGER\\stockout_backup_16-12-26_18-48-21.json';
-    if (!fs.existsSync(privateBackupPath)) {
-      return; // Skipped cleanly in public CI
+    const privateBackupPath = process.env.PRIVATE_BACKUP_SMOKE_PATH || '';
+    if (!privateBackupPath || !fs.existsSync(privateBackupPath)) {
+      return; // Skipped cleanly in public CI unless PRIVATE_BACKUP_SMOKE_PATH is provided locally
     }
     const raw = JSON.parse(fs.readFileSync(privateBackupPath, 'utf8'));
     const validation = validateLedgerPayload(raw);
