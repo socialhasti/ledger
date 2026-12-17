@@ -60,5 +60,5 @@ REQUIRE_EMAIL_VERIFICATION = "true"
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "stockout-ledger-prod"
-database_id = "REPLACE_WITH_PRODUCTION_D1_DATABASE_ID"
+database_id = "efe653d2-7969-42a2-8481-db3eabcc8ca1"
 migrations_dir = "migrations"

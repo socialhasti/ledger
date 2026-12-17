@@ -21,18 +21,18 @@
 | Safe Backup Restore & Rollback | **PASS** | Restore created `pre_restore` Rev 3 + `restore` Rev 4; rollback from Rev 3 restored all `4` entries. |
 | Logout Revocation & Re-Login | **PASS** | `POST /api/auth/logout` (`200`), old cookie rejected (`401`), fresh login (`200`) restored read access. |
 
-### Live Staging Browser Matrix (4/4 PASS)
+### Live Staging Browser & True Offline Matrix (5/5 PASS)
 | Check | Status | Observed Evidence |
 | :--- | :--- | :--- |
-| Initial Load & Zero Console Errors | **PASS** | Rendered `Guest • Local`, `0 entries • 0 qty`, HTTP `200` assets, 0 console errors. |
+| Initial Load & Zero Console Errors | **PASS** | Rendered `Guest • Local`, `0 entries • 0 qty`, all assets HTTP `200`, 0 console errors. |
 | Guest Mode Local Auto-Save + Reload | **PASS** | Added `Staging Guest Shop` (`STG-1`, Qty `5`), `0` cloud requests; persisted across `reload`. |
 | Cloud Signup & D1 Auto-Save + Reload | **PASS** | Registered synthetic account, declined guest import, saved `Staging Cloud Shop` (`CLD-9`, Qty `12`) -> `Cloud • Rev 1`, reloaded cleanly from D1. |
 | Sign Out & Guest Isolation | **PASS** | Returned to `Guest • Local` with `Staging Guest Shop` (`1 entries • 5 qty`), cloud entry isolated. |
+| True Offline Reload & Edit (Edge CDP) | **PASS** | `sw.js` `activated` (`stockout-ledger-v5-shell-1`), 8 shell files cached, `hasApiCached=false`; under `offline: true`, reload rendered `StockOut Ledger` + `XLSX`, added `Offline CDP Store` (`OFF-1`, Qty `3`), second offline reload persisted `1 entries • 3 qty`. |
 
-### Not Tested on Staging
+### Not Tested Yet
 | Item | Status | Reason |
 | :--- | :--- | :--- |
-| Browser Offline Reload Toggle (`setOffline`) | **NOT TESTED** | `webview_browser` does not expose `context.setOffline()`; verify manually in Chrome DevTools -> Network -> Offline on `https://v5-staging.stockout-ledger.pages.dev`. |
-| Production Resend Email Delivery | **NOT TESTED** | Staging uses `EMAIL_PROVIDER=console` ($0); real email delivery awaits production Resend API key & verified domain. |
+| Production Resend Email Delivery | **NOT TESTED** | Staging uses `EMAIL_PROVIDER=console` ($0); real email verification & password recovery await owner's `RESEND_API_KEY` + verified `EMAIL_FROM` domain. |
 
 Approved scope: 17 December 2026. Original W4 HTML is the source of truth. Do not replace its UI, workflows, calculations or features. Public repository contains code and synthetic fixtures only. No live deployment until acceptance tests pass.

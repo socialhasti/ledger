@@ -1,13 +1,13 @@
 # Changelog
 
-## 17 Dec 2026 — Live Cloudflare Pages Staging Deployed & Verified (`v5-staging`)
-- Fixed `wrangler.toml` (`[env.preview]` + `[[env.preview.d1_databases]]`) and `package.json` (`db:migrate:staging --env preview`) for Wrangler 4.175.0 Pages compatibility while preserving `APP_ENV="staging"` and isolated preview/production D1 bindings.
-- Pushed `v5-staging` to `https://github.com/socialhasti/ledger.git` and deployed staging to `https://v5-staging.stockout-ledger.pages.dev` (`https://6a45358d.stockout-ledger.pages.dev`).
-- Passed 8/8 live staging API/D1 smoke tests and 4/4 live staging Chromium browser smoke checks.
-- Updated documentation and regenerated final deployment-ready `release/stockout-ledger-v5-source.zip`.
+## 17 Dec 2026 — Production D1 & Pages Configuration + Offline CDP Verification (`v5-staging`)
+- Verified true offline Service Worker caching & offline reload/edit persistence on `https://v5-staging.stockout-ledger.pages.dev` via headless Chromium CDP (`msedge.exe`, `offline: true`).
+- Created isolated production D1 database `stockout-ledger-prod` (`efe653d2-7969-42a2-8481-db3eabcc8ca1`, APAC), applied `migrations/0001_initial.sql` (11 tables verified), and updated `wrangler.toml`.
+- Configured Cloudflare Pages `stockout-ledger` Production environment (`DB` → `stockout-ledger-prod`, `APP_ENV=production`, `EMAIL_PROVIDER=resend`, `REQUIRE_EMAIL_VERIFICATION=true`, distinct encrypted `APP_SECRET`) without deploying production.
+- Updated `NEXT-STEPS.md`, `CURRENT_STATUS.md`, `TESTING.md`, `DEPLOYMENT.md`, `HANDOFF.md`, and regenerated `release/stockout-ledger-v5-source.zip`.
 
-## 17 Dec 2026 — Pre-Deployment Verification & Staging Setup (`v5-staging`)
-- Hardened `worker/src/auth.js`, scrubbed local paths/emails, passed 16/16 Vitest tests and local W4 vs V5 Chromium regression, provisioned `stockout-ledger-staging` D1 (`1386b9e9-d85c-4be4-a0e5-722f58ad6c82`), and created `stockout-ledger` Pages project.
+## 17 Dec 2026 — Live Cloudflare Pages Staging Deployed & Verified (`v5-staging`)
+- Updated `wrangler.toml` (`[env.preview]`), pushed `v5-staging`, deployed `https://v5-staging.stockout-ledger.pages.dev`, and passed 8/8 API/D1 smoke tests + 4/4 browser checks.
 
 ## 17 Dec 2026 — V5 Local + Cloud Implementation (`bd2dca3`) & W4 Baseline (`69717db`)
 - Preserved untouched W4 baseline (`69717db`) and upgraded `public/index.html` in place with D1 + Pages Functions + IndexedDB sync.
