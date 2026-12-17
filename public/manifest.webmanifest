@@ -1,0 +1,9 @@
+{
+  "name": "StockOut Ledger V5",
+  "short_name": "StockOut V5",
+  "description": "Daily Outgoing Inventory & Audit Ledger — Local + Cloud Edition",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5"
+}

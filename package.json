@@ -1,0 +1,23 @@
+{
+  "name": "stockout-ledger-v5",
+  "version": "5.0.0",
+  "private": true,
+  "description": "StockOut Ledger V5 — Local + Cloud Edition (Cloudflare Pages, Workers/Functions, D1)",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler pages dev public --d1=DB --local",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate:local": "wrangler d1 migrations apply stockout-ledger-staging --local",
+    "db:migrate:staging": "wrangler d1 migrations apply stockout-ledger-staging --remote --env staging",
+    "db:migrate:production": "wrangler d1 migrations apply stockout-ledger-prod --remote --env production",
+    "deploy:staging": "wrangler pages deploy public --project-name=stockout-ledger --branch=staging",
+    "deploy:production": "wrangler pages deploy public --project-name=stockout-ledger --branch=main",
+    "package:zip": "powershell -ExecutionPolicy Bypass -File scripts/package-release.ps1"
+  },
+  "devDependencies": {
+    "happy-dom": "^17.4.4",
+    "vitest": "^3.1.4",
+    "wrangler": "^4.14.1"
+  }
+}

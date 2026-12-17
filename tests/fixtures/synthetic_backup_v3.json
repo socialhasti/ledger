@@ -1,0 +1,154 @@
+{
+  "app": "StockOut Ledger",
+  "version": "3.0",
+  "exportedAt": "2026-12-16T12:00:00.000Z",
+  "exportedReadable": "16-12-2026 12:00:00",
+  "summary": {
+    "totalOutgoingEntries": 4,
+    "totalOutgoingQty": 52,
+    "totalStockInEntries": 2,
+    "totalGoodsReturns": 1,
+    "totalMasterSkus": 4,
+    "totalParties": 3,
+    "totalBooks": 5,
+    "totalMistakesLogged": 1
+  },
+  "entries": [
+    {
+      "id": "out_syn_1",
+      "date": "2026-12-10",
+      "challanNo": "101",
+      "shopName": "Alpha Footwear",
+      "bookName": "A Book",
+      "productCode": "SYN-10",
+      "quantity": 12,
+      "createdAt": 1765353600000
+    },
+    {
+      "id": "out_syn_2",
+      "date": "2026-12-10",
+      "challanNo": "101",
+      "shopName": "Alpha Footwear",
+      "bookName": "A Book",
+      "productCode": "SYN.20",
+      "quantity": 25,
+      "createdAt": 1765353605000
+    },
+    {
+      "id": "out_syn_3",
+      "date": "2026-12-11",
+      "challanNo": "102",
+      "shopName": "Beta Traders",
+      "bookName": "B Book",
+      "productCode": "SYN-10",
+      "quantity": 10,
+      "createdAt": 1765440000000
+    },
+    {
+      "id": "out_syn_4",
+      "date": "2026-12-08",
+      "challanNo": "099",
+      "shopName": "Gamma Retail",
+      "bookName": "C Book",
+      "productCode": "SYN-30",
+      "quantity": 5,
+      "createdAt": 1765180800000
+    }
+  ],
+  "stockIn": [
+    {
+      "id": "in_syn_1",
+      "date": "2026-12-10",
+      "refNo": "GRN-01",
+      "supplier": "Demo Factory",
+      "productCode": "SYN-10",
+      "quantity": 15,
+      "note": "Synthetic restock",
+      "createdAt": 1765350000000
+    },
+    {
+      "id": "in_syn_2",
+      "date": "2026-12-08",
+      "refNo": "GRN-00",
+      "supplier": "Demo Factory",
+      "productCode": "SYN-30",
+      "quantity": 10,
+      "note": "Pre-baseline stock in",
+      "createdAt": 1765180000000
+    }
+  ],
+  "returns": [
+    {
+      "id": "gr_syn_1",
+      "date": "2026-12-12",
+      "refBill": "GR-10",
+      "partyName": "Alpha Footwear",
+      "productCode": "SYN-10",
+      "quantity": 3,
+      "note": "Size exchange",
+      "createdAt": 1765526400000
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "err_syn_1",
+      "date": "2026-12-11",
+      "person": "B Book",
+      "category": "Wrong Challan Made",
+      "ref": "#102 Beta Traders",
+      "productCode": "SYN-10",
+      "qtyDiff": -2,
+      "description": "Synthetic sample discrepancy",
+      "status": "open",
+      "createdAt": 1765441000000
+    }
+  ],
+  "mistakeTypes": [
+    "Wrong Challan Made",
+    "Incoming Not Updated on Time",
+    "No Stock",
+    "Complimentary Not Marked"
+  ],
+  "partyMaster": [
+    "Alpha Footwear",
+    "Beta Traders",
+    "Gamma Retail"
+  ],
+  "books": [
+    "A Book",
+    "B Book",
+    "C Book",
+    "D Book",
+    "E Book"
+  ],
+  "stockMaster": [
+    {
+      "productCode": "SYN-10",
+      "brand": "DemoLine",
+      "openingQty": 50
+    },
+    {
+      "productCode": "SYN.20",
+      "brand": "DemoLine",
+      "openingQty": 30
+    },
+    {
+      "productCode": "SYN-30",
+      "brand": "Classic",
+      "openingQty": 20
+    },
+    {
+      "productCode": "SYN-40",
+      "brand": "Classic",
+      "openingQty": 10
+    }
+  ],
+  "computedStockSnapshot": [],
+  "physicalCounts": {
+    "SYN10": 45
+  },
+  "stockMeta": {
+    "baselineDate": "2026-12-09",
+    "includeBaselineDay": true
+  }
+}

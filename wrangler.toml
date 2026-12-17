@@ -1,0 +1,64 @@
+# Cloudflare Pages + Functions + D1 Configuration
+# Replace placeholder database_id values after running:
+#   npx wrangler d1 create stockout-ledger-staging
+#   npx wrangler d1 create stockout-ledger-prod
+# NEVER commit secrets or real tokens to this file. Use `wrangler pages secret put`.
+
+name = "stockout-ledger"
+compatibility_date = "2025-05-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "public"
+
+[vars]
+APP_ENV = "local"
+EMAIL_PROVIDER = "console"
+SESSION_REMEMBER_DAYS = "15"
+SESSION_SHORT_HOURS = "24"
+MAX_LEDGER_PAYLOAD_BYTES = "900000"
+RETENTION_DAILY_DAYS = "30"
+RETENTION_WEEKLY_WEEKS = "12"
+RETENTION_MONTHLY_MONTHS = "12"
+REQUIRE_EMAIL_VERIFICATION = "false"
+
+# Local development D1 binding
+[[d1_databases]]
+binding = "DB"
+database_name = "stockout-ledger-staging"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Staging environment (Cloudflare Pages Preview / staging branch)
+[env.staging.vars]
+APP_ENV = "staging"
+EMAIL_PROVIDER = "console"
+SESSION_REMEMBER_DAYS = "15"
+SESSION_SHORT_HOURS = "24"
+MAX_LEDGER_PAYLOAD_BYTES = "900000"
+RETENTION_DAILY_DAYS = "30"
+RETENTION_WEEKLY_WEEKS = "12"
+RETENTION_MONTHLY_MONTHS = "12"
+REQUIRE_EMAIL_VERIFICATION = "false"
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "stockout-ledger-staging"
+database_id = "REPLACE_WITH_STAGING_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+# Production environment (Cloudflare Pages main branch)
+[env.production.vars]
+APP_ENV = "production"
+EMAIL_PROVIDER = "resend"
+SESSION_REMEMBER_DAYS = "15"
+SESSION_SHORT_HOURS = "24"
+MAX_LEDGER_PAYLOAD_BYTES = "900000"
+RETENTION_DAILY_DAYS = "30"
+RETENTION_WEEKLY_WEEKS = "12"
+RETENTION_MONTHLY_MONTHS = "12"
+REQUIRE_EMAIL_VERIFICATION = "true"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "stockout-ledger-prod"
+database_id = "REPLACE_WITH_PRODUCTION_D1_DATABASE_ID"
+migrations_dir = "migrations"

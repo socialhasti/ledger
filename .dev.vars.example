@@ -1,0 +1,15 @@
+# Copy this file to `.dev.vars` for local `wrangler pages dev` testing.
+# NEVER commit `.dev.vars` to Git.
+
+# Required in production for signing/pepper (generate with: openssl rand -hex 32)
+APP_SECRET=replace-with-local-dev-random-hex-secret
+
+# Optional email delivery (Resend free tier: 3,000 emails/month, 100/day)
+# Leave EMAIL_PROVIDER=console in local/staging to log verification/reset links to console
+EMAIL_PROVIDER=console
+RESEND_API_KEY=
+EMAIL_FROM=StockOut Ledger <noreply@yourdomain.com>
+
+# Optional Cloudflare Access protection for /api/admin/* internal routes only
+CF_ACCESS_TEAM_DOMAIN=
+CF_ACCESS_AUD=
