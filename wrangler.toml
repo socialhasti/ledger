@@ -27,8 +27,8 @@ database_name = "stockout-ledger-staging"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
-# Staging environment (Cloudflare Pages Preview / staging branch)
-[env.staging.vars]
+# Staging environment (Cloudflare Pages Preview / v5-staging branch)
+[env.preview.vars]
 APP_ENV = "staging"
 EMAIL_PROVIDER = "console"
 SESSION_REMEMBER_DAYS = "15"
@@ -39,7 +39,7 @@ RETENTION_WEEKLY_WEEKS = "12"
 RETENTION_MONTHLY_MONTHS = "12"
 REQUIRE_EMAIL_VERIFICATION = "false"
 
-[[env.staging.d1_databases]]
+[[env.preview.d1_databases]]
 binding = "DB"
 database_name = "stockout-ledger-staging"
 database_id = "1386b9e9-d85c-4be4-a0e5-722f58ad6c82"
