@@ -1,35 +1,38 @@
 # Acceptance and regression tests
 
 ## 1. Automated Vitest Suite (`npm test`) — PASS (16/16)
-- `tests/api-security-sync.test.js` (8/8 passed):
-  - Public registration, 15-day remembered (`Max-Age=1296000`) vs 24h short (`Max-Age=86400`) sessions, `HttpOnly; SameSite=Lax; Secure` cookies, PBKDF2-SHA256 non-plaintext hashing, generic login errors, no wildcard CORS, `Cache-Control: no-store`.
-  - Email verification single-use token, password reset + session revocation, CSRF `403`, immediate logout revocation.
-  - Two-tenant isolation & forged workspace ID `403`.
-  - Concurrent same-revision CAS (`200` + `409 REVISION_CONFLICT` preserving `serverPayload`) + idempotent `operationId` replay.
-  - RBAC (`owner`, `admin`, `editor`, `viewer`) + email-scoped invitations.
-  - Malformed backup `400` zero mutation, stale restore `409`, `pre_restore` checkpoint & rollback.
-  - Optional Cloudflare Access `/api/admin/status` header check.
-  - Fail-closed `500` on missing `APP_SECRET` in `production`/`staging`, `EMAIL_NOT_VERIFIED` `403`, and server-side session expiry `401`.
-- `tests/w4-parity-regression.test.js` (4/4 passed):
-  - W4 DOM/modal/storage-key parity, local vendor assets (`tailwindcss.js`, `xlsx.full.min.js`), SW `/api/*` exclusion, W4 stock reconciliation math, and optional `PRIVATE_BACKUP_SMOKE_PATH` smoke test (36 entries, 508 outgoing qty, 3 stock-in, 271 SKUs, 8 parties, 5 books).
-- `tests/frontend-guest-offline.test.js` (4/4 passed):
-  - Backup 3.0 validation, visible `QuotaExceededError` handler, logout `lockedPending` isolation, and Guest zero-network local mode.
+- `tests/api-security-sync.test.js` (8/8), `tests/w4-parity-regression.test.js` (4/4), `tests/frontend-guest-offline.test.js` (4/4).
+- Private backup smoke test executed locally via `PRIVATE_BACKUP_SMOKE_PATH` (36 entries, 508 outgoing qty, 3 stock-in, 271 SKUs, 8 parties, 5 books).
 
-## 2. Chromium Side-by-Side Browser QA (`W4 :8787` vs `V5 :8788`)
+## 2. Local Side-by-Side Chromium QA (`W4 :8787` vs `V5 :8788`) — PASS
+- Visual parity, 8 tabs, dark mode, accent themes, Guest Mode zero-cloud-write, Backup 3.0 upload/preview/restore, Stock & Audit reconciliation, Daily Entry, Stock In, G.R., Mistake Log, CSV/JSON downloads, reload persistence, Account A & B isolation, two-tab `409` conflict preservation/resolution, `VIEWER` enforcement, and Cloud Version History `pre_restore` rollback.
 
-| Check | Status | Evidence |
+## 3. Live Cloudflare Staging Smoke Tests (`https://v5-staging.stockout-ledger.pages.dev`)
+
+### Live API & D1 Smoke Matrix (8/8 PASS)
+| Check | Status | Observed Evidence |
 | :--- | :--- | :--- |
-| W4 vs V5 layout, 8 tabs, dark mode, accent themes | **PASS** | Identical layout at 1280×800; all 8 tabs, dark mode, Emerald & Rose accents verified; `Guest • Local` pill shown. |
-| Guest Mode zero cloud writes | **PASS** | Zero `PUT`/`POST /api/workspaces/*` requests during all Guest edits. |
-| Backup 3.0 upload, preview & safe restore | **PASS** | `synthetic_backup_v3.json` previewed `4` entries (`52` pcs), `4` SKUs; restored to `4 entries • 52 qty`. |
-| Stock & Audit reconciliation + Daily Entry + Stock In + G.R. + Mistake Log | **PASS** | `SYN-10` `46` (phys `45`, var `-1`), `SYN.20` `5` (`<20` badge); adding `4` out -> `42`; Stock In `SYN-40` `+15` -> `25`; G.R. `+2`; Mistake logged. |
-| Browser reload persistence & JSON/CSV export | **PASS** | `page.reload()` preserved `5 entries • 56 qty`; JSON backup + CSV exports downloaded cleanly. |
-| Account A & B registration, Guest import prompt & tenant isolation | **PASS** | `Keep Cloud Workspace Only` kept Account A at `0 entries` (`Rev 0`); Account A synced to `Rev 1`; Account B isolated at `0 entries` (`Rev 0`). |
-| Two-tab simultaneous edit & `409` conflict resolution | **PASS** | Tab 2 advanced to `Rev 2`; Tab 1 stale write hit `409`, triggered `Sync Conflict Detected`, exported both JSONs, resolved to `Rev 3`. |
-| Team invitation & `VIEWER` read-only enforcement | **PASS** | Account B joined as `VIEWER`; `Restore` buttons hidden; writes blocked client/server with `Rev 3` untouched on reload. |
-| Cloud Version History & `pre_restore` rollback | **PASS** | Restored `Rev #1` -> created `Rev #4 (pre_restore)` and `Rev #5 (restore)` cleanly. |
-| Service Worker `sw.js` HTTP 200 & `/api/*` bypass | **PASS** | `sw.js` served HTTP 200 with static shell cache and explicit `/api/*` exclusion. |
-| Browser `setOffline()` reload toggle | **NOT TESTED** | `webview_browser` runner does not expose `context.setOffline()`; verify manually in Chrome DevTools -> Network -> Offline on staging. |
-| Live Cloudflare Staging URL smoke tests | **NOT TESTED** | Blocked awaiting `git push` + `wrangler login` authentication to deploy `v5-staging`. |
+| App Loading & Offline Shell Assets | **PASS** | `/`, `/sw.js`, `/vendor/tailwindcss.js`, `/vendor/xlsx.full.min.js` all HTTP `200`. |
+| Health, Security Headers & Guest Mode | **PASS** | `/api/health` HTTP `200` (`env=staging`, `Cache-Control: no-store, private`, no wildcard CORS); `/api/auth/me` `mode=guest`; `/api/workspaces/fake_ws/ledger` `401`. |
+| Public Registration & 15-Day Cookie | **PASS** | Two synthetic accounts registered (`201`); `HttpOnly`, `SameSite=Lax`, `Secure`, `Max-Age=1296000`. |
+| Cloud Auto-Save & D1 Readback | **PASS** | `PUT` Rev 0 -> Rev 1 (`200`), `GET` returned `4` synthetic entries from remote D1. |
+| Multi-Tenant Workspace Isolation | **PASS** | Cross-tenant read & write returned `403`; Account B own workspace had `0` entries. |
+| Conflict Protection (`409`) | **PASS** | Rev 1 -> Rev 2 (`200`), stale Rev 1 write rejected `409 REVISION_CONFLICT` with `serverPayload` preserved. |
+| Safe Backup Restore & Rollback | **PASS** | Restore created `pre_restore` Rev 3 + `restore` Rev 4; rollback from Rev 3 restored all `4` entries. |
+| Logout Revocation & Re-Login | **PASS** | `POST /api/auth/logout` (`200`), old cookie rejected (`401`), fresh login (`200`) restored read access. |
+
+### Live Staging Browser Matrix (4/4 PASS)
+| Check | Status | Observed Evidence |
+| :--- | :--- | :--- |
+| Initial Load & Zero Console Errors | **PASS** | Rendered `Guest • Local`, `0 entries • 0 qty`, HTTP `200` assets, 0 console errors. |
+| Guest Mode Local Auto-Save + Reload | **PASS** | Added `Staging Guest Shop` (`STG-1`, Qty `5`), `0` cloud requests; persisted across `reload`. |
+| Cloud Signup & D1 Auto-Save + Reload | **PASS** | Registered synthetic account, declined guest import, saved `Staging Cloud Shop` (`CLD-9`, Qty `12`) -> `Cloud • Rev 1`, reloaded cleanly from D1. |
+| Sign Out & Guest Isolation | **PASS** | Returned to `Guest • Local` with `Staging Guest Shop` (`1 entries • 5 qty`), cloud entry isolated. |
+
+### Not Tested on Staging
+| Item | Status | Reason |
+| :--- | :--- | :--- |
+| Browser Offline Reload Toggle (`setOffline`) | **NOT TESTED** | `webview_browser` does not expose `context.setOffline()`; verify manually in Chrome DevTools -> Network -> Offline on `https://v5-staging.stockout-ledger.pages.dev`. |
+| Production Resend Email Delivery | **NOT TESTED** | Staging uses `EMAIL_PROVIDER=console` ($0); real email delivery awaits production Resend API key & verified domain. |
 
 Approved scope: 17 December 2026. Original W4 HTML is the source of truth. Do not replace its UI, workflows, calculations or features. Public repository contains code and synthetic fixtures only. No live deployment until acceptance tests pass.

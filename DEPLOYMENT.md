@@ -3,7 +3,7 @@
 > **IMPORTANT**: Do NOT deploy to production without running staging verification and obtaining explicit owner approval. Never commit `.dev.vars`, `.env`, secrets, or real business JSON/Excel backups to the public repository.
 
 ## Provisioned Staging Infrastructure (17 Dec 2026)
-- **Cloudflare Pages Project**: `stockout-ledger` (`https://stockout-ledger.pages.dev`)
+- **Live Staging URL**: `https://v5-staging.stockout-ledger.pages.dev` (Pages project `stockout-ledger`, `[env.preview]` with `APP_ENV="staging"`)
 - **Staging D1 Database**: `stockout-ledger-staging` (UUID: `1386b9e9-d85c-4be4-a0e5-722f58ad6c82`, APAC region) — `migrations/0001_initial.sql` applied remotely (11 tables verified).
 - **Staging Bindings & Secrets**: Preview `DB` bound to `stockout-ledger-staging`; `APP_SECRET` stored as encrypted `secret_text`; `APP_ENV=staging`, `EMAIL_PROVIDER=console`, `REQUIRE_EMAIL_VERIFICATION=false`.
 
