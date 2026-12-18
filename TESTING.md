@@ -29,6 +29,7 @@
 | Cloud Signup & D1 Auto-Save + Reload | **PASS** | Registered synthetic account, declined guest import, saved `Staging Cloud Shop` (`CLD-9`, Qty `12`) -> `Cloud • Rev 1`, reloaded cleanly from D1. |
 | Sign Out & Guest Isolation | **PASS** | Returned to `Guest • Local` with `Staging Guest Shop` (`1 entries • 5 qty`), cloud entry isolated. |
 | True Offline Reload & Edit (Edge CDP) | **PASS** | `sw.js` `activated` (`stockout-ledger-v5-shell-1`), 8 shell files cached, `hasApiCached=false`; under `offline: true`, reload rendered `StockOut Ledger` + `XLSX`, added `Offline CDP Store` (`OFF-1`, Qty `3`), second offline reload persisted `1 entries • 3 qty`. |
+| Cloud Offline Queue & Reconnection Sync (Edge CDP) | **PASS** | Authenticated cloud session went `offline: true`, added `Offline Cloud Shop` (`OFS-1`, Qty `7`) → `Offline • Queued`; reconnecting (`offline: false`) auto-flushed outbox to `Cloud • Rev 1`; hard reload from remote D1 confirmed `1 entries • 7 qty`. |
 
 ### Not Tested Yet
 | Item | Status | Reason |
