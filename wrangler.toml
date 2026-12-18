@@ -49,6 +49,7 @@ migrations_dir = "migrations"
 [env.production.vars]
 APP_ENV = "production"
 EMAIL_PROVIDER = "resend"
+EMAIL_FROM = "StockOut Ledger <ledger@mail.clickworthybydtc.com>"
 SESSION_REMEMBER_DAYS = "15"
 SESSION_SHORT_HOURS = "24"
 MAX_LEDGER_PAYLOAD_BYTES = "900000"
