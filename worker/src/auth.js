@@ -211,7 +211,11 @@ export function verifyCsrf(request, session) {
 
 export async function sendAuthEmail(env, { to, subject, text }) {
   const provider = (env.EMAIL_PROVIDER || 'console').toLowerCase();
-  if (provider === 'resend' && env.RESEND_API_KEY) {
+  if (provider === 'resend') {
+    if (!env.RESEND_API_KEY) {
+      console.error('EMAIL_PROVIDER is resend but RESEND_API_KEY is not configured.');
+      return { sent: false, provider: 'resend' };
+    }
     const resp = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {

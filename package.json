@@ -9,7 +9,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:migrate:local": "wrangler d1 migrations apply stockout-ledger-staging --local",
-    "db:migrate:staging": "wrangler d1 migrations apply stockout-ledger-staging --remote --env staging",
+    "db:migrate:staging": "wrangler d1 migrations apply stockout-ledger-staging --remote --env preview",
     "db:migrate:production": "wrangler d1 migrations apply stockout-ledger-prod --remote --env production",
     "deploy:staging": "wrangler pages deploy public --project-name=stockout-ledger --branch=staging",
     "deploy:production": "wrangler pages deploy public --project-name=stockout-ledger --branch=main",

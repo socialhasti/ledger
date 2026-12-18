@@ -1,14 +1,15 @@
 # Changelog
 
-## 17 Dec 2026 — V5 Local + Cloud Implementation Complete (Pre-Deployment)
-- Established untouched W4 baseline commit (`baseline/daily_outgoing_inventory_ledger_w4.html`) and `.gitignore` blocking secrets and real business backups.
-- Added D1 schema migration `migrations/0001_initial.sql` (11 tables, strict `workspace_id` isolation, unique revision/operation/membership constraints).
-- Implemented same-origin Cloudflare Pages Functions API (`functions/api/[[path]].js` + `worker/src/*`) for auth, 15-day/24h sessions, CSRF, rate limiting, independent workspaces, 4-role RBAC, atomic CAS sync, idempotency, versioned cloud history, and safe restore with automatic `pre_restore` checkpoints.
-- Upgraded `public/index.html` in place from W4 HTML with pinned local offline vendor assets (`tailwindcss.js`, `xlsx.full.min.js`), Service Worker (`public/sw.js`), IndexedDB durable outbox & logout isolation (`public/js/v5-storage.js`), debounced cloud sync (`public/js/v5-sync.js`), and minimal V5 modals (`public/js/v5-cloud-ui.js`).
-- Added automated Vitest suite (15 passing tests) covering security, tenant isolation, RBAC, CAS conflicts, idempotency, W4 calculation parity, offline guest mode, and backup format 3.0 compatibility.
-- Added release packaging script (`scripts/package-release.ps1`) and step-by-step GitHub + Cloudflare deployment instructions in `DEPLOYMENT.md`.
+## 17 Dec 2026 — Production D1 & Pages Configuration + Offline CDP Verification (`v5-staging`)
+- Verified true offline Service Worker caching & offline reload/edit persistence on `https://v5-staging.stockout-ledger.pages.dev` via headless Chromium CDP (`msedge.exe`, `offline: true`).
+- Created isolated production D1 database `stockout-ledger-prod` (`efe653d2-7969-42a2-8481-db3eabcc8ca1`, APAC), applied `migrations/0001_initial.sql` (11 tables verified), and updated `wrangler.toml`.
+- Configured Cloudflare Pages `stockout-ledger` Production environment (`DB` → `stockout-ledger-prod`, `APP_ENV=production`, `EMAIL_PROVIDER=resend`, `REQUIRE_EMAIL_VERIFICATION=true`, distinct encrypted `APP_SECRET`) without deploying production.
+- Updated `NEXT-STEPS.md`, `CURRENT_STATUS.md`, `TESTING.md`, `DEPLOYMENT.md`, `HANDOFF.md`, and regenerated `release/stockout-ledger-v5-source.zip`.
 
-## 17 Dec 2026 — Revised Specification
-- Public registration, guest mode, tenant isolation, optional sharing, 15-day session, public repository. Supersedes earlier private allowlist design.
+## 17 Dec 2026 — Live Cloudflare Pages Staging Deployed & Verified (`v5-staging`)
+- Updated `wrangler.toml` (`[env.preview]`), pushed `v5-staging`, deployed `https://v5-staging.stockout-ledger.pages.dev`, and passed 8/8 API/D1 smoke tests + 4/4 browser checks.
+
+## 17 Dec 2026 — V5 Local + Cloud Implementation (`bd2dca3`) & W4 Baseline (`69717db`)
+- Preserved untouched W4 baseline (`69717db`) and upgraded `public/index.html` in place with D1 + Pages Functions + IndexedDB sync.
 
 Approved scope: 17 December 2026. Original W4 HTML is the source of truth. Do not replace its UI, workflows, calculations or features. Public repository contains code and synthetic fixtures only. No live deployment until acceptance tests pass.

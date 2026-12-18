@@ -27,8 +27,8 @@ database_name = "stockout-ledger-staging"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
-# Staging environment (Cloudflare Pages Preview / staging branch)
-[env.staging.vars]
+# Staging environment (Cloudflare Pages Preview / v5-staging branch)
+[env.preview.vars]
 APP_ENV = "staging"
 EMAIL_PROVIDER = "console"
 SESSION_REMEMBER_DAYS = "15"
@@ -39,16 +39,17 @@ RETENTION_WEEKLY_WEEKS = "12"
 RETENTION_MONTHLY_MONTHS = "12"
 REQUIRE_EMAIL_VERIFICATION = "false"
 
-[[env.staging.d1_databases]]
+[[env.preview.d1_databases]]
 binding = "DB"
 database_name = "stockout-ledger-staging"
-database_id = "REPLACE_WITH_STAGING_D1_DATABASE_ID"
+database_id = "1386b9e9-d85c-4be4-a0e5-722f58ad6c82"
 migrations_dir = "migrations"
 
 # Production environment (Cloudflare Pages main branch)
 [env.production.vars]
 APP_ENV = "production"
 EMAIL_PROVIDER = "resend"
+EMAIL_FROM = "StockOut Ledger <ledger@mail.clickworthybydtc.com>"
 SESSION_REMEMBER_DAYS = "15"
 SESSION_SHORT_HOURS = "24"
 MAX_LEDGER_PAYLOAD_BYTES = "900000"
@@ -60,5 +61,5 @@ REQUIRE_EMAIL_VERIFICATION = "true"
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "stockout-ledger-prod"
-database_id = "REPLACE_WITH_PRODUCTION_D1_DATABASE_ID"
+database_id = "efe653d2-7969-42a2-8481-db3eabcc8ca1"
 migrations_dir = "migrations"
