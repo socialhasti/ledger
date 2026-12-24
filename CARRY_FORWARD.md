@@ -4,8 +4,8 @@
 - Public GitHub repository: `https://github.com/socialhasti/ledger` (`v5-staging` branch pushed and synced; `main` reserved for approved production release).
 - Untouched W4 baseline preserved at commit `69717db` (`baseline/daily_outgoing_inventory_ledger_w4.html`).
 - Cloudflare Pages project `stockout-ledger` is created and **must NOT be renamed or recreated**:
-  - **Approved Final Production URL**: `https://stockout-ledger.pages.dev` (not deployed yet).
-  - **Verified Live Staging URL**: `https://v5-staging.stockout-ledger.pages.dev` (backed by staging D1 `stockout-ledger-staging`, UUID `1386b9e9-d85c-4be4-a0e5-722f58ad6c82`).
+  - **Live Production URL (`main`, commit `6c56886`)**: `https://stockout-ledger.pages.dev` (backed by production D1 `stockout-ledger-prod`, UUID `efe653d2-7969-42a2-8481-db3eabcc8ca1`; untouched during `LEDGER-V5-FIX-001`).
+  - **Live Staging URL (`v5-staging`)**: `https://v5-staging.stockout-ledger.pages.dev` (backed by staging D1 `stockout-ledger-staging`, UUID `1386b9e9-d85c-4be4-a0e5-722f58ad6c82`; hosts `LEDGER-V5-FIX-001` Daily OUT Excel export fix awaiting owner approval).
 - Remaining production steps and continuation prompt are documented in `NEXT-STEPS.md`.
 - Original W4 UI, calculations, Backup 3.0 format, and Guest local-only mode remain sacred. Continue from `CURRENT_STATUS.md`, `TESTING.md`, and `NEXT-STEPS.md` without repeating completed staging work.
 

@@ -1,6 +1,11 @@
 # Current status
 
-## Production Live & Verified (18 Dec 2026)
+## Active Staging Fix — LEDGER-V5-FIX-001 (24 Dec 2026 — Awaiting Owner Staging Inspection)
+- **Branch**: `v5-staging` (deployed to `https://v5-staging.stockout-ledger.pages.dev` ONLY; `main` and production `https://stockout-ledger.pages.dev` remain untouched at `6c56886`).
+- **Targeted Change**: Main Updated Stock List Excel export (`#exportUpdatedStockXlsxBtn` via `public/js/v5-stock-export.js`) now scopes `Challan Out (-)` strictly to the report date in `Asia/Kolkata` (IST) and includes actual recorded IST timestamps in `Out Date & Time (IST)` without altering cumulative available stock or any other calculation/export.
+- **Verification**: Full Vitest suite **19/19 PASS** (including `tests/daily-out-excel-export.test.js` with real SheetJS `.xlsx` round-trip, IST midnight boundary, backdated entry exclusion, and missing-timestamp preservation).
+
+## Production Live & Verified (18 Dec 2026 — Untouched)
 - **Production Website**: `https://stockout-ledger.pages.dev` (deployment `https://48e005bc.stockout-ledger.pages.dev`, `main` branch).
 - **Staging Website**: `https://v5-staging.stockout-ledger.pages.dev` (`v5-staging` branch).
 - **GitHub Repository**: `https://github.com/socialhasti/ledger` (`main` and `v5-staging` synced; untouched W4 baseline `69717db` and V5 commit `bd2dca3` preserved).
