@@ -1,7 +1,7 @@
 # Acceptance and regression tests
 
-## 1. Automated Vitest Suite (`npm test`) — PASS (16/16)
-- `tests/api-security-sync.test.js` (8/8), `tests/w4-parity-regression.test.js` (4/4), `tests/frontend-guest-offline.test.js` (4/4).
+## 1. Automated Vitest Suite (`npm test`) — PASS (19/19)
+- `tests/api-security-sync.test.js` (8/8), `tests/w4-parity-regression.test.js` (4/4), `tests/frontend-guest-offline.test.js` (4/4), `tests/daily-out-excel-export.test.js` (3/3 — LEDGER-V5-FIX-001: acceptance scenario OUT=13 vs cumulative 43, multiple same-day IST timestamps, 0 OUT / blank timestamp for idle SKUs, backdated exclusion, missing-timestamp blank handling, IST midnight boundary, real SheetJS `.xlsx` round-trip, and unrelated export preservation).
 - Private backup smoke test verified locally via `PRIVATE_BACKUP_SMOKE_PATH` (36 entries, 508 outgoing qty, 3 stock-in, 271 SKUs, 8 parties, 5 books).
 
 ## 2. Local Side-by-Side Chromium QA (`W4 :8787` vs `V5 :8788`) — PASS

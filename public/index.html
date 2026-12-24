@@ -1491,6 +1491,7 @@
   <script src="./js/v5-storage.js"></script>
   <script src="./js/v5-sync.js"></script>
   <script src="./js/v5-cloud-ui.js"></script>
+  <script src="./js/v5-stock-export.js"></script>
 
   <!-- ===================================================================== -->
   <!-- APPLICATION LOGIC                                                     -->
@@ -4639,71 +4640,27 @@
             showToast('Upload your OG Stocklist first before exporting Updated Stock List.', 'error');
             return;
           }
-          const now = new Date();
-          const dd = String(now.getDate()).padStart(2, '0');
-          const mm = String(now.getMonth() + 1).padStart(2, '0');
-          const yyyy = String(now.getFullYear());
-          const hh = String(now.getHours()).padStart(2, '0');
-          const min = String(now.getMinutes()).padStart(2, '0');
-          const ss = String(now.getSeconds()).padStart(2, '0');
-          const dateTag = `${dd}${mm}${yyyy}`;
-          const stampReadable = `${dd}-${mm}-${yyyy} ${hh}:${min}:${ss}`;
-          const baseDateReadable = formatDisplayDate(state.stockMeta.baselineDate || '2026-12-09');
 
-          const sheetRows = [
-            ['Product Code / SKU', 'Product Quantity (Stock)', 'OG Opening Stock', 'Stock In (+)', 'Challan Out (-)', 'Goods Return (+)', 'Brand / Note'],
-            ...rows.map(r => [
-              r.productCode,
-              Math.round(r.systemClosing),
-              Math.round(r.openingQty),
-              Math.round(r.stockInQty),
-              Math.round(r.outgoingQty),
-              Math.round(r.returnQty),
-              r.brand || '',
-            ]),
-            [],
-            [
-              'TOTAL',
-              rows.reduce((s, r) => s + Math.round(r.systemClosing), 0),
-              rows.reduce((s, r) => s + Math.round(r.openingQty), 0),
-              rows.reduce((s, r) => s + Math.round(r.stockInQty), 0),
-              rows.reduce((s, r) => s + Math.round(r.outgoingQty), 0),
-              rows.reduce((s, r) => s + Math.round(r.returnQty), 0),
-              '',
-            ],
-            [],
-            [`Updated Stock List as on Date: ${dd}-${mm}-${yyyy}`, `Generated Timestamp: ${stampReadable}`],
-            [`Baseline OG Stocklist Date: ${baseDateReadable}`, `Deduction Rule: ${state.stockMeta.includeBaselineDay ? 'On & After Baseline Date' : 'Strictly After Baseline Date'}`],
-          ];
+          const exportData = window.StockOutV5StockExport.buildUpdatedStockExportData({
+            rows,
+            unlisted,
+            entries: state.entries,
+            stockMeta: state.stockMeta,
+            now: new Date(),
+          });
 
-          if (unlisted.length > 0) {
-            sheetRows.push([
-              `WARNING: ${unlisted.length} Unlisted SKU(s) in Challans not in OG Stocklist`,
-              unlisted.map(u => `${u.productCode} (Out: ${u.out})`).join(', '),
-            ]);
-          }
-
-          const filename = `Updated_Stock_List_as_on_${dateTag}_${hh}-${min}-${ss}.xlsx`;
           if (typeof XLSX !== 'undefined') {
-            const ws = XLSX.utils.aoa_to_sheet(sheetRows);
-            ws['!cols'] = [
-              { wch: 24 },
-              { wch: 26 },
-              { wch: 18 },
-              { wch: 14 },
-              { wch: 16 },
-              { wch: 18 },
-              { wch: 24 },
-            ];
+            const ws = XLSX.utils.aoa_to_sheet(exportData.sheetRows);
+            ws['!cols'] = exportData.colWidths;
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, `Stock_${dateTag}`);
-            XLSX.writeFile(wb, filename);
-            showToast(`Exported ${filename}`, 'success');
+            XLSX.utils.book_append_sheet(wb, ws, exportData.sheetName);
+            XLSX.writeFile(wb, exportData.xlsxFilename);
+            showToast(`Exported ${exportData.xlsxFilename}`, 'success');
           } else {
             exportCsvRows(
-              `Updated_Stock_List_as_on_${dateTag}_${hh}-${min}-${ss}.csv`,
-              sheetRows[0],
-              sheetRows.slice(1)
+              exportData.csvFilename,
+              exportData.sheetRows[0],
+              exportData.sheetRows.slice(1)
             );
           }
         });

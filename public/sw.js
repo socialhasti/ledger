@@ -4,7 +4,7 @@
  * NEVER caches /api/* responses or any private user/workspace data.
  */
 
-const CACHE_NAME = 'stockout-ledger-v5-shell-1';
+const CACHE_NAME = 'stockout-ledger-v5-shell-2';
 const APP_SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -14,6 +14,7 @@ const APP_SHELL_ASSETS = [
   '/js/v5-storage.js',
   '/js/v5-sync.js',
   '/js/v5-cloud-ui.js',
+  '/js/v5-stock-export.js',
 ];
 
 self.addEventListener('install', (event) => {
