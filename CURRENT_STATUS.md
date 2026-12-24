@@ -1,11 +1,12 @@
 # Current status
 
-## Active Staging Fix — LEDGER-V5-FIX-001 (24 Dec 2026 — Awaiting Owner Staging Inspection)
-- **Branch**: `v5-staging` (deployed to `https://v5-staging.stockout-ledger.pages.dev` ONLY; `main` and production `https://stockout-ledger.pages.dev` remain untouched at `6c56886`).
-- **Targeted Change**: Main Updated Stock List Excel export (`#exportUpdatedStockXlsxBtn` via `public/js/v5-stock-export.js`) now scopes `Challan Out (-)` strictly to the report date in `Asia/Kolkata` (IST) and includes actual recorded IST timestamps in `Out Date & Time (IST)` without altering cumulative available stock or any other calculation/export.
-- **Verification**: Full Vitest suite **19/19 PASS** (including `tests/daily-out-excel-export.test.js` with real SheetJS `.xlsx` round-trip, IST midnight boundary, backdated entry exclusion, and missing-timestamp preservation).
+## Production Live & Verified — LEDGER-V5-FIX-001 Deployed (24 Dec 2026)
+- **Production Website**: `https://stockout-ledger.pages.dev` (deployment `https://ef60d658.stockout-ledger.pages.dev`, `main` branch).
+- **Staging Website**: `https://v5-staging.stockout-ledger.pages.dev` (`v5-staging` branch, synced with `main`).
+- **LEDGER-V5-FIX-001**: Main Updated Stock List Excel export (`#exportUpdatedStockXlsxBtn` via `public/js/v5-stock-export.js`) is LIVE on production — `Challan Out (-)` strictly reflects same-day `Asia/Kolkata` (IST) outgoing entries and `Out Date & Time (IST)` preserves actual recorded timestamps without altering cumulative stock calculations or any other export.
+- **Verification**: Full Vitest suite **19/19 PASS**; live production CDP check verified `sw.js` (`stockout-ledger-v5-shell-2`) active with `localStorage` preserved, `hasApiCached=false`, `S.82` `OUT=13` / cumulative `72` / IST timestamps intact, and `stockout-ledger-prod` counts identical pre- and post-deploy (`1` user, `1` workspace, `52` revisions, `3` sessions).
 
-## Production Live & Verified (18 Dec 2026 — Untouched)
+## Infrastructure Snapshot (18–24 Dec 2026)
 - **Production Website**: `https://stockout-ledger.pages.dev` (deployment `https://48e005bc.stockout-ledger.pages.dev`, `main` branch).
 - **Staging Website**: `https://v5-staging.stockout-ledger.pages.dev` (`v5-staging` branch).
 - **GitHub Repository**: `https://github.com/socialhasti/ledger` (`main` and `v5-staging` synced; untouched W4 baseline `69717db` and V5 commit `bd2dca3` preserved).

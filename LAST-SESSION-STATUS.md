@@ -1,10 +1,10 @@
 # Last Session Status
 
-Updated: 18 December 2026
+Updated: 24 December 2026
 
-## Production Launch Checkpoint
-- **Production Website**: `https://stockout-ledger.pages.dev` (`main` branch deployed on Cloudflare Pages project `stockout-ledger`).
-- **Staging Website**: `https://v5-staging.stockout-ledger.pages.dev` (`v5-staging` branch).
+## Production Launch & LEDGER-V5-FIX-001 Checkpoint
+- **Production Website**: `https://stockout-ledger.pages.dev` (`main` branch, deployment `https://ef60d658.stockout-ledger.pages.dev`, includes `LEDGER-V5-FIX-001` Daily OUT + IST timestamp Excel export fix).
+- **Staging Website**: `https://v5-staging.stockout-ledger.pages.dev` (`v5-staging` branch, synced with `main`).
 - **GitHub Repository**: `https://github.com/socialhasti/ledger` (untouched W4 baseline `69717db` and V5 commit `bd2dca3` preserved).
 - **Databases (Strictly Isolated)**:
   - Production D1: `stockout-ledger-prod` (`efe653d2-7969-42a2-8481-db3eabcc8ca1`, 11 tables).

@@ -25,7 +25,8 @@
 | Cloud Auto-Save & D1 Readback | **PASS** | `PUT` Rev 0 → Rev 1 (`200`), `GET` read back 4 synthetic entries from `stockout-ledger-prod`. |
 | Multi-Tenant Isolation | **PASS** | Cross-tenant read (`403`) & write (`403`) blocked; second account workspace remained at `0` entries. |
 | Conflict Protection (`409`) & Safe Restore/Rollback | **PASS** | Stale write rejected (`409`); restore created `pre_restore` Rev 3 + Rev 4; rollback restored all `4` entries. |
-| Logout Revocation & Prod/Staging D1 Isolation | **PASS** | `POST /api/auth/logout` (`200`), old cookie rejected (`401`); `stagingHasProdUsers=0`; synthetic smoke rows purged from `stockout-ledger-prod` (0 users/workspaces ready for launch). |
+| Logout Revocation & Prod/Staging D1 Isolation | **PASS** | `POST /api/auth/logout` (`200`), old cookie rejected (`401`); `stagingHasProdUsers=0`; synthetic smoke rows purged from `stockout-ledger-prod`. |
+| LEDGER-V5-FIX-001 Live Prod Export, SW v2 & Data Preservation (24 Dec 2026) | **PASS** | Deployment `ef60d658` verified via isolated synthetic Guest CDP on `https://stockout-ledger.pages.dev`: `sw.js` `stockout-ledger-v5-shell-2` activated (`hasExportHelperCached=true`, `hasApiCached=false`, `localStorage` sentinel preserved); `S.82` `OUT=13` / cumulative `72` / `24-12-2026 10:30 AM; 24-12-2026 04:45 PM`; `M-14` `OUT=0` / blank timestamp; `stockout-ledger-prod` counts identical pre/post deploy (`1` user, `1` workspace, `52` revisions, `3` sessions). |
 
 ### Remaining Live Inbox Confirmation (Owner Step)
 - Confirm real inbox receipt of the verification & password-reset emails from `StockOut Ledger <ledger@mail.clickworthybydtc.com>` when Hasti registers her account on `https://stockout-ledger.pages.dev`.

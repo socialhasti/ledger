@@ -1,13 +1,13 @@
 # Changelog
 
-## 24 Dec 2026 — LEDGER-V5-FIX-001: Daily OUT Excel Export Correction (`v5-staging` only)
+## 24 Dec 2026 — LEDGER-V5-FIX-001: Daily OUT Excel Export Correction (Live on Production & Staging)
 - Added [`public/js/v5-stock-export.js`](public/js/v5-stock-export.js) and updated `#exportUpdatedStockXlsxBtn` in `public/index.html` so the Main Updated Stock List Excel export (`Updated_Stock_List_as_on_*.xlsx`):
   - Populates `Challan Out (-)` strictly with same-day outgoing entries matching the report generation date in `Asia/Kolkata` (IST), excluding previous/backdated entries.
   - Adds minimal `Out Date & Time (IST)` column containing actual recorded transaction timestamps (`entry.createdAt`) in IST (preserving multiple same-day timestamps; leaving blank when no qualifying entries exist or when older records lack timestamps; never substituting download time).
   - Keeps `Product Quantity (Stock)` (cumulative available stock), `OG Opening Stock`, `Stock In (+)`, `Goods Return (+)`, `Brand / Note`, and all other UI/calculations/exports completely unchanged.
-- Updated `public/sw.js` (`stockout-ledger-v5-shell-2`) to cache `/js/v5-stock-export.js` for offline shell support.
-- Added `tests/daily-out-excel-export.test.js` (3 tests, including real SheetJS `.xlsx` round-trip); full Vitest suite passes **19/19**.
-- Deployed to **staging only** (`https://v5-staging.stockout-ledger.pages.dev`); `main` and production (`https://stockout-ledger.pages.dev`) remain untouched awaiting explicit owner approval.
+- Updated `public/sw.js` (`stockout-ledger-v5-shell-2`) to cache `/js/v5-stock-export.js` without clearing `localStorage` or `IndexedDB`.
+- Added `tests/daily-out-excel-export.test.js` (3 tests); full Vitest suite passes **19/19**.
+- Verified on staging (`https://v5-staging.stockout-ledger.pages.dev`, `dd06262c`), approved by owner, merged into `main`, and deployed to production (`https://stockout-ledger.pages.dev`, `ef60d658`) with 100% production D1 data preservation.
 
 ## 18 Dec 2026 — Production Launch (`https://stockout-ledger.pages.dev`)
 - Configured authorized sender `EMAIL_FROM="StockOut Ledger <ledger@mail.clickworthybydtc.com>"` alongside encrypted `RESEND_API_KEY` and `APP_SECRET` on Cloudflare Pages Production.
