@@ -789,7 +789,7 @@
           </div>
           <label class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-semibold cursor-pointer">
             <input type="checkbox" id="stockIncludeBaselineDay" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
-            Deduct challans starting ON this date (recommended when stocklist is opening of 09.12.2026)
+            Deduct challans starting ON this date (checked = Opening stock of date; uncheck for Closing/Updated stocklist)
           </label>
           <span class="text-slate-400">• Formula: <strong>Updated Stock = OG Opening + Stock In − Challan Out + G.R.</strong></span>
         </div>
@@ -1312,6 +1312,21 @@
               <input type="radio" name="stockImportMode" value="merge" class="text-brand-600" /> Merge / Update matching SKUs
             </label>
           </div>
+
+          <!-- Baseline Date & Double-Deduction Guard (LEDGER-V5-FIX-002) -->
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2.5 text-xs">
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-2">
+                <label for="stockImportBaselineDate" class="font-bold text-slate-700 dark:text-slate-200">Snapshot As-Of Date:</label>
+                <input type="date" id="stockImportBaselineDate" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs font-bold text-slate-900 dark:text-white" />
+              </div>
+              <label class="inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
+                <input type="checkbox" id="stockImportIncludeBaselineDay" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+                Deduct challans starting ON this date (uncheck if file is Closing stock of this date)
+              </label>
+            </div>
+            <div id="stockImportBaselineNotice" class="p-2.5 rounded-lg text-[11px] font-semibold"></div>
+          </div>
         </div>
       </div>
 
@@ -1492,6 +1507,7 @@
   <script src="./js/v5-sync.js"></script>
   <script src="./js/v5-cloud-ui.js"></script>
   <script src="./js/v5-stock-export.js"></script>
+  <script src="./js/v5-stock-baseline.js"></script>
 
   <!-- ===================================================================== -->
   <!-- APPLICATION LOGIC                                                     -->
@@ -3956,7 +3972,69 @@
         brandSel.value = String(detectedBrand);
         qtySel.value = String(detectedQty);
 
+        initializeStockImportBaselineControls();
         recomputeStockRowsFromMapping();
+      }
+
+      function initializeStockImportBaselineControls() {
+        const dateInp = document.getElementById('stockImportBaselineDate');
+        const incChk = document.getElementById('stockImportIncludeBaselineDay');
+        if (!dateInp || !incChk) return;
+        const mode = document.querySelector('input[name="stockImportMode"]:checked')?.value || 'replace';
+        const helper = window.StockOutV5StockBaseline;
+        if (helper && typeof helper.recommendImportBaseline === 'function') {
+          const rec = helper.recommendImportBaseline({
+            mode,
+            currentStockMeta: state.stockMeta,
+            entries: state.entries,
+            stockIn: state.stockIn,
+            returns: state.returns,
+            todayIso: todayIso(),
+          });
+          dateInp.value = rec.baselineDate;
+          incChk.checked = Boolean(rec.includeBaselineDay);
+        } else {
+          dateInp.value = state.stockMeta.baselineDate || '2026-12-09';
+          incChk.checked = Boolean(state.stockMeta.includeBaselineDay);
+        }
+        updateStockImportBaselineNotice();
+      }
+
+      function updateStockImportBaselineNotice() {
+        const dateInp = document.getElementById('stockImportBaselineDate');
+        const incChk = document.getElementById('stockImportIncludeBaselineDay');
+        const notice = document.getElementById('stockImportBaselineNotice');
+        if (!dateInp || !incChk || !notice) return;
+
+        const chosenMeta = {
+          baselineDate: dateInp.value || state.stockMeta.baselineDate || '2026-12-09',
+          includeBaselineDay: Boolean(incChk.checked),
+        };
+        const helper = window.StockOutV5StockBaseline;
+        if (!helper || typeof helper.analyzeBaselineImpact !== 'function') return;
+
+        const impact = helper.analyzeBaselineImpact({
+          entries: state.entries,
+          stockIn: state.stockIn,
+          returns: state.returns,
+          stockMeta: chosenMeta,
+        });
+        const ruleLabel = chosenMeta.includeBaselineDay
+          ? `on & after ${formatDisplayDate(chosenMeta.baselineDate)}`
+          : `strictly after ${formatDisplayDate(chosenMeta.baselineDate)}`;
+
+        if (impact.totalAffectedTxns > 0) {
+          notice.className = 'p-2.5 rounded-lg text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200';
+          notice.innerHTML =
+            `Warning: <strong>${formatNum(impact.outgoingCount)}</strong> existing outgoing entries (${formatNum(impact.outgoingQty)} pcs), ` +
+            `<strong>${formatNum(impact.stockInCount)}</strong> stock-in (${formatNum(impact.stockInQty)} pcs), and ` +
+            `<strong>${formatNum(impact.returnCount)}</strong> goods returns (${formatNum(impact.returnQty)} pcs) fall ${escapeHtml(ruleLabel)} and WILL be applied on top of this uploaded stocklist. ` +
+            `If this file already reflects those movements, set As-Of Date to <strong>${escapeHtml(formatDisplayDate(impact.latestTxnDate || todayIso()))}</strong> and uncheck "Deduct challans starting ON this date" to avoid double-counting.`;
+        } else {
+          notice.className = 'p-2.5 rounded-lg text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200';
+          notice.innerHTML =
+            `Clean baseline: <strong>0</strong> existing historical transactions fall ${escapeHtml(ruleLabel)}. Uploaded quantities will be preserved exactly until new entries are recorded after this baseline.`;
+        }
       }
 
       function recomputeStockRowsFromMapping() {
@@ -4123,10 +4201,26 @@
         });
 
         state.stockMaster = Array.from(mergedMap.values());
+        const importDateInp = document.getElementById('stockImportBaselineDate');
+        const importIncChk = document.getElementById('stockImportIncludeBaselineDay');
+        if (importDateInp && importIncChk) {
+          const helper = window.StockOutV5StockBaseline;
+          const nextMeta = helper && typeof helper.applyStockImportBaseline === 'function'
+            ? helper.applyStockImportBaseline(state.stockMeta, {
+                baselineDate: importDateInp.value,
+                includeBaselineDay: importIncChk.checked,
+              })
+            : {
+                baselineDate: importDateInp.value || state.stockMeta.baselineDate || '2026-12-09',
+                includeBaselineDay: Boolean(importIncChk.checked),
+              };
+          state.stockMeta = nextMeta;
+          saveStorage(STORAGE_KEYS.STOCK_META, state.stockMeta);
+        }
         saveStorage(STORAGE_KEYS.STOCK, state.stockMaster);
         document.getElementById('stockImportModal').classList.add('hidden');
         refreshAllViews();
-        showToast(`Loaded ${state.stockMaster.length} SKUs into Stock Master`, 'success');
+        showToast(`Loaded ${state.stockMaster.length} SKUs into Stock Master (Baseline: ${formatDisplayDate(state.stockMeta.baselineDate)})`, 'success');
       }
 
       function normalizeImportedDate(val, preferDmy = true) {
@@ -4696,6 +4790,9 @@
         });
         document.getElementById('stockFileInput')?.addEventListener('change', handleStockFileUpload);
         document.querySelectorAll('.stock-col-map').forEach(sel => sel.addEventListener('change', recomputeStockRowsFromMapping));
+        document.querySelectorAll('input[name="stockImportMode"]').forEach(rad => rad.addEventListener('change', initializeStockImportBaselineControls));
+        document.getElementById('stockImportBaselineDate')?.addEventListener('change', updateStockImportBaselineNotice);
+        document.getElementById('stockImportIncludeBaselineDay')?.addEventListener('change', updateStockImportBaselineNotice);
         document.getElementById('closeStockImportModalBtn')?.addEventListener('click', () => document.getElementById('stockImportModal').classList.add('hidden'));
         document.getElementById('cancelStockImportBtn')?.addEventListener('click', () => document.getElementById('stockImportModal').classList.add('hidden'));
         document.getElementById('confirmStockImportBtn')?.addEventListener('click', confirmStockMasterImport);

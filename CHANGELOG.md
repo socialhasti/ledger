@@ -1,5 +1,15 @@
 # Changelog
 
+## 29 Dec 2026 — LEDGER-V5-FIX-002: Baseline Snapshot Import Guard (Verified on Staging, Awaiting Prod Approval)
+- Root cause: `confirmStockMasterImport()` in `public/index.html` replaced `state.stockMaster` with a newly uploaded OG Stocklist snapshot without prompting for or updating `state.stockMeta` (`baselineDate` / `includeBaselineDay`). When an updated closing stocklist was uploaded mid-stream, `baselineDate` stayed at `2026-12-09` (`includeBaselineDay: true`), causing all prior transactions to be re-applied a second time (double-deducting outgoing entries and double-adding stock-in / returns).
+- Added [`public/js/v5-stock-baseline.js`](public/js/v5-stock-baseline.js) (`StockOutV5StockBaseline`) and updated `#stockImportModal` & `confirmStockMasterImport()` in `public/index.html`:
+  - Auto-recommends the safe `baselineDate` and `includeBaselineDay` when replacing Stock Master on a ledger with existing history (closing snapshot excludes same-day entries; next-day opening snapshot includes today while excluding prior days; fresh ledger & merge mode preserve existing `stockMeta`).
+  - Displays a live impact notice inside `#stockImportModal` warning whenever existing outgoing, stock-in, or return entries fall inside the selected baseline window.
+  - Saves `stockMeta` atomically alongside `stockMaster` so UI and cloud sync capture both in a single revision while preserving the exact W4 `stockMeta` schema.
+- Updated `public/sw.js` (`stockout-ledger-v5-shell-3`) to cache `/js/v5-stock-baseline.js`.
+- Added `tests/stock-baseline-reconciliation.test.js` (7 tests); full Vitest suite passes **26/26**.
+- Deployed and verified live on staging (`https://v5-staging.stockout-ledger.pages.dev`, deployment `a5cc8f47`). Production (`main`) remains untouched pending owner approval.
+
 ## 24 Dec 2026 — LEDGER-V5-FIX-001: Daily OUT Excel Export Correction (Live on Production & Staging)
 - Added [`public/js/v5-stock-export.js`](public/js/v5-stock-export.js) and updated `#exportUpdatedStockXlsxBtn` in `public/index.html` so the Main Updated Stock List Excel export (`Updated_Stock_List_as_on_*.xlsx`):
   - Populates `Challan Out (-)` strictly with same-day outgoing entries matching the report generation date in `Asia/Kolkata` (IST), excluding previous/backdated entries.
