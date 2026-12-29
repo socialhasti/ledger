@@ -1,10 +1,10 @@
 # Last Session Status
 
-Updated: 24 December 2026
+Updated: 29 December 2026
 
-## Production Launch & LEDGER-V5-FIX-001 Checkpoint
-- **Production Website**: `https://stockout-ledger.pages.dev` (`main` branch, deployment `https://ef60d658.stockout-ledger.pages.dev`, includes `LEDGER-V5-FIX-001` Daily OUT + IST timestamp Excel export fix).
-- **Staging Website**: `https://v5-staging.stockout-ledger.pages.dev` (`v5-staging` branch, synced with `main`).
+## Production Launch & LEDGER-V5-FIX-002 Checkpoint
+- **Production Website**: `https://stockout-ledger.pages.dev` (`main` branch, deployment `https://beee5ac8.stockout-ledger.pages.dev`, includes `LEDGER-V5-FIX-001` & `LEDGER-V5-FIX-002`).
+- **Staging Website**: `https://v5-staging.stockout-ledger.pages.dev` (`v5-staging` branch, deployment `https://8fce30e3.stockout-ledger.pages.dev`, synced with `main`).
 - **GitHub Repository**: `https://github.com/socialhasti/ledger` (untouched W4 baseline `69717db` and V5 commit `bd2dca3` preserved).
 - **Databases (Strictly Isolated)**:
   - Production D1: `stockout-ledger-prod` (`efe653d2-7969-42a2-8481-db3eabcc8ca1`, 11 tables).

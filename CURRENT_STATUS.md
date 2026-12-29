@@ -1,10 +1,12 @@
 # Current status
 
-## Production Live & Verified — LEDGER-V5-FIX-001 Deployed (24 Dec 2026)
-- **Production Website**: `https://stockout-ledger.pages.dev` (deployment `https://ef60d658.stockout-ledger.pages.dev`, `main` branch).
-- **Staging Website**: `https://v5-staging.stockout-ledger.pages.dev` (`v5-staging` branch, synced with `main`).
-- **LEDGER-V5-FIX-001**: Main Updated Stock List Excel export (`#exportUpdatedStockXlsxBtn` via `public/js/v5-stock-export.js`) is LIVE on production — `Challan Out (-)` strictly reflects same-day `Asia/Kolkata` (IST) outgoing entries and `Out Date & Time (IST)` preserves actual recorded timestamps without altering cumulative stock calculations or any other export.
-- **Verification**: Full Vitest suite **19/19 PASS**; live production CDP check verified `sw.js` (`stockout-ledger-v5-shell-2`) active with `localStorage` preserved, `hasApiCached=false`, `S.82` `OUT=13` / cumulative `72` / IST timestamps intact, and `stockout-ledger-prod` counts identical pre- and post-deploy (`1` user, `1` workspace, `52` revisions, `3` sessions).
+## Production Live & Verified — LEDGER-V5-FIX-002 Deployed (29 Dec 2026)
+- **Production Website**: `https://stockout-ledger.pages.dev` (deployment `https://beee5ac8.stockout-ledger.pages.dev`, `main` branch).
+- **Staging Website**: `https://v5-staging.stockout-ledger.pages.dev` (deployment `https://8fce30e3.stockout-ledger.pages.dev`, `v5-staging` branch, synced with `main`).
+- **LEDGER-V5-FIX-002**: Permanent recurring OG Stocklist upload & same-day baseline cutoff (`public/js/v5-stock-baseline.js`, `public/index.html`, `public/js/v5-sync.js`, `worker/src/validation.js`, `worker/src/ledger.js`, `public/sw.js` `stockout-ledger-v5-shell-4`) is LIVE on production — supports multiple same-day uploads, subsequent same-day outgoing/stock-in/return transactions, partial new-SKU additions without resetting baseline, omitted-SKU preservation guard, and automatic `pre_restore` cloud checkpoints.
+- **LEDGER-V5-FIX-001**: Main Updated Stock List Excel export (`#exportUpdatedStockXlsxBtn` via `public/js/v5-stock-export.js`) remains LIVE and verified (`3/3` passing).
+- **Verification**: Full Vitest suite **25/25 PASS** (including Tests A–H); live staging browser E2E PASS; live production HTTP/SW v4/API health PASS; `stockout-ledger-prod` counts identical pre- and post-deploy (`1` user, `1` workspace, `56` revisions, `3` sessions; current head `Rev 131`).
+- **Actual Inventory Recovery**: Private pre-recovery backup saved at `F:\Tools\backup JSON- STOCK LEDGER\stockout_pre_recovery_29-12-26_rev131.json`; Option B recovery preview (`baselineDate: "2026-12-28"`, `includeBaselineDay: false`, 274 SKUs, `SB.72: -90 -> 6 pcs`, `totalClosing: 33,890 -> 32,322 pcs`, 106 SKUs corrected, 0 deleted transactions) ready for final owner confirmation.
 
 ## Infrastructure Snapshot (18–24 Dec 2026)
 - **Production Website**: `https://stockout-ledger.pages.dev` (deployment `https://48e005bc.stockout-ledger.pages.dev`, `main` branch).

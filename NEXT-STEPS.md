@@ -1,30 +1,18 @@
-# Next Steps — Final Production Launch Checklist
+# Next Steps — Production Inventory Recovery (LEDGER-V5-FIX-002)
 
 > **Project**: `stockout-ledger` (Cloudflare Pages — **do NOT rename or recreate this project**)
-> - **Approved Production URL**: `https://stockout-ledger.pages.dev`
-> - **Verified Live Staging URL**: `https://v5-staging.stockout-ledger.pages.dev`
-> - **GitHub Repository**: `https://github.com/socialhasti/ledger` (`v5-staging` branch; merge to `main` on production launch)
+> - **Live Production URL**: `https://stockout-ledger.pages.dev` (deployment `beee5ac8`, `LEDGER-V5-FIX-002` LIVE)
+> - **Live Staging URL**: `https://v5-staging.stockout-ledger.pages.dev` (deployment `8fce30e3`, synced with `main`)
+> - **GitHub Repository**: `https://github.com/socialhasti/ledger` (`main` and `v5-staging` synchronized)
 
 ---
 
-## Completed Production Prerequisites
-- [x] **Offline Browser Verification (`PASS`)**: Verified on `https://v5-staging.stockout-ledger.pages.dev` via headless Chromium CDP (`offline: true`) — `sw.js` active (`stockout-ledger-v5-shell-1`), 0 `/api/*` cached, offline reload & Guest edits persist across reloads.
-- [x] **Production D1 Database (`stockout-ledger-prod`)**: Created (`efe653d2-7969-42a2-8481-db3eabcc8ca1`, APAC), `migrations/0001_initial.sql` applied remotely (11 tables verified), and ID updated in `wrangler.toml`.
-- [x] **Production Pages Bindings & `APP_SECRET`**: Configured on `stockout-ledger` **Production** (`DB` → `stockout-ledger-prod`, `APP_ENV=production`, `EMAIL_PROVIDER=resend`, `REQUIRE_EMAIL_VERIFICATION=true`, encrypted 32-byte `APP_SECRET` distinct from staging).
+## Completed
+- [x] **LEDGER-V5-FIX-001 & LEDGER-V5-FIX-002 Live on Production**: Deployed to `https://stockout-ledger.pages.dev` (`beee5ac8`), `25/25` Vitest PASS, live staging E2E PASS, `sw.js` (`stockout-ledger-v5-shell-4`) active, `stockout-ledger-prod` counts preserved (`1` user, `1` workspace, `56` revisions, `3` sessions).
+- [x] **Private Pre-Recovery Backup Captured**: `F:\Tools\backup JSON- STOCK LEDGER\stockout_pre_recovery_29-12-26_rev131.json` (live head `Rev 131`).
 
----
-
-## Remaining Steps Before & At Production Launch
-
-### 1. Configure Resend Email Credentials (Owner Action — Free Tier: 3,000 emails/month)
-1. Create a Resend account at `https://resend.com`, verify your sender domain (SPF/DKIM DNS), and create an API key (`re_...`).
-2. Add the two missing production values in Cloudflare Dashboard (`Workers & Pages` → `stockout-ledger` → `Settings` → `Environment variables` → **Production**):
-   - `RESEND_API_KEY` *(Secret / Encrypted)* = your `re_...` API key
-   - `EMAIL_FROM` *(Plain text)* = e.g. `StockOut Ledger <noreply@yourdomain.com>`
-   *(Or via CLI: `npx.cmd wrangler pages secret put RESEND_API_KEY --project-name=stockout-ledger`)*
-
-### 2. Approve & Deploy Production (`https://stockout-ledger.pages.dev`)
-Once you approve production deployment:
+## Immediate Remaining Action (Awaiting Owner Confirmation)
+- Commit the Option B baseline recovery on production (`baselineDate: "2026-12-28"`, `includeBaselineDay: false`, 274 SKUs verified including `GS.1`, `GS.3`, `GS.6`, `GS.7`, correcting `SB.72` from `-90` → `6 pcs` and total closing stock from `33,890` → `32,322 pcs` with 0 deleted transactions), then download a post-recovery Backup 3.0 JSON.
 ```powershell
 $env:Path = "C:\Users\Admin\.local\tools\node;C:\Users\Admin\.local\tools\git\cmd;" + $env:Path
 cd C:\Users\Admin\.gemini\antigravity\scratch\stockout-ledger-v5

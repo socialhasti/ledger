@@ -1,6 +1,6 @@
 # Changelog
 
-## 29 Dec 2026 — LEDGER-V5-FIX-002: Permanent Recurring Stocklist Upload & Same-Day Baseline Cutoff (Verified on Staging, Awaiting Prod Approval)
+## 29 Dec 2026 — LEDGER-V5-FIX-002: Permanent Recurring Stocklist Upload & Same-Day Baseline Cutoff (Live on Production & Staging)
 - Root cause: `confirmStockMasterImport()` in `public/index.html` replaced `state.stockMaster` with a newly uploaded OG Stocklist snapshot without updating `state.stockMeta`, leaving `baselineDate` stuck at `2026-12-09` (`includeBaselineDay: true`) and causing all prior transactions to be re-applied a second time. Date-only filtering alone also excluded legitimate post-upload transactions on the same calendar day.
 - Upgraded [`public/js/v5-stock-baseline.js`](public/js/v5-stock-baseline.js), [`public/index.html`](public/index.html), [`public/js/v5-sync.js`](public/js/v5-sync.js), [`worker/src/validation.js`](worker/src/validation.js), and [`worker/src/ledger.js`](worker/src/ledger.js):
   - **IST Auto-Baseline & Separate Cutoff/Upload Timestamps**: Full snapshot uploads (`replace`) default to today's `Asia/Kolkata` (IST) business date with `includeBaselineDay: false`, recording `uploadedAt` separately from `baselineCutoffAt` (set for same-day snapshots so post-upload same-day outgoing, stock-in, returns, and multiple uploads on the same day work accurately; omitted for earlier snapshot dates or legacy Backup 3.0 files; missing `createdAt` timestamps are never fabricated).
