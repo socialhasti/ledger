@@ -1,5 +1,16 @@
 # Changelog
 
+## 29 Dec 2026 — LEDGER-V5-FIX-002: Permanent Recurring Stocklist Upload & Same-Day Baseline Cutoff (Verified on Staging, Awaiting Prod Approval)
+- Root cause: `confirmStockMasterImport()` in `public/index.html` replaced `state.stockMaster` with a newly uploaded OG Stocklist snapshot without updating `state.stockMeta`, leaving `baselineDate` stuck at `2026-12-09` (`includeBaselineDay: true`) and causing all prior transactions to be re-applied a second time. Date-only filtering alone also excluded legitimate post-upload transactions on the same calendar day.
+- Upgraded [`public/js/v5-stock-baseline.js`](public/js/v5-stock-baseline.js), [`public/index.html`](public/index.html), [`public/js/v5-sync.js`](public/js/v5-sync.js), [`worker/src/validation.js`](worker/src/validation.js), and [`worker/src/ledger.js`](worker/src/ledger.js):
+  - **IST Auto-Baseline & Separate Cutoff/Upload Timestamps**: Full snapshot uploads (`replace`) default to today's `Asia/Kolkata` (IST) business date with `includeBaselineDay: false`, recording `uploadedAt` separately from `baselineCutoffAt` (set for same-day snapshots so post-upload same-day outgoing, stock-in, returns, and multiple uploads on the same day work accurately; omitted for earlier snapshot dates or legacy Backup 3.0 files; missing `createdAt` timestamps are never fabricated).
+  - **Two Distinct Modes**: Full Updated OG Stocklist Snapshot (`replace`) vs. Add New SKUs Only (`merge`, which adds only genuinely new SKUs including zero-stock SKUs without altering existing inventory or historical baseline).
+  - **Omitted-SKU Protection**: Detects existing SKUs omitted from a full snapshot upload and preserves them at their current computed closing stock by default; intentional removal requires explicit user confirmation.
+  - **Recoverable Checkpoints**: Saves a local pre-import checkpoint (`stockout_v5_pre_stock_import_checkpoints`) and automatically promotes the prior cloud revision to a protected `pre_restore` checkpoint in D1 `ledger_revisions` (zero schema changes).
+- Updated `public/sw.js` (`stockout-ledger-v5-shell-4`) and documented specification in [`STOCK-BASELINE-RECONCILIATION.md`](STOCK-BASELINE-RECONCILIATION.md).
+- Added comprehensive Tests A–H in `tests/stock-baseline-reconciliation.test.js`; full Vitest suite passes **25/25** (preserving `LEDGER-V5-FIX-001` daily OUT export).
+- Production (`main`) remains untouched pending explicit owner approval after staging verification.
+
 ## 24 Dec 2026 — LEDGER-V5-FIX-001: Daily OUT Excel Export Correction (Live on Production & Staging)
 - Added [`public/js/v5-stock-export.js`](public/js/v5-stock-export.js) and updated `#exportUpdatedStockXlsxBtn` in `public/index.html` so the Main Updated Stock List Excel export (`Updated_Stock_List_as_on_*.xlsx`):
   - Populates `Challan Out (-)` strictly with same-day outgoing entries matching the report generation date in `Asia/Kolkata` (IST), excluding previous/backdated entries.

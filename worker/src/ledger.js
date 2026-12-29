@@ -40,6 +40,9 @@ export function hasRole(membership, minRole) {
  * so versioned history automatically preserves periodic recovery points.
  */
 async function resolveSnapshotType(db, workspaceId, requestedType) {
+  if (requestedType === 'stock_import') {
+    return 'manual';
+  }
   if (['manual', 'pre_restore', 'restore', 'guest_import'].includes(requestedType)) {
     return requestedType;
   }
@@ -280,7 +283,7 @@ export async function handlePutLedger(request, env, auth, workspaceId, jsonRes) 
     summary,
   };
 
-  await env.DB.batch([
+  const batchStatements = [
     env.DB.prepare(
       `INSERT INTO ledger_revisions (id, workspace_id, revision, payload_json, payload_hash, payload_bytes, snapshot_type, summary_json, created_by, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
@@ -307,11 +310,24 @@ export async function handlePutLedger(request, env, auth, workspaceId, jsonRes) 
       generateId('aud'),
       workspaceId,
       auth.user.id,
-      `ledger.${snapshotType}`,
+      actionType === 'stock_import' ? 'ledger.stock_import' : `ledger.${snapshotType}`,
       JSON.stringify({ revision: newRevision, bytes: validation.bytes, summary }),
       now
     ),
-  ]);
+  ];
+
+  // Protect the pre-import revision as a recoverable checkpoint in Cloud Version History
+  if (actionType === 'stock_import' && expectedRevision > 0) {
+    batchStatements.unshift(
+      env.DB.prepare(
+        `UPDATE ledger_revisions
+         SET snapshot_type = 'pre_restore'
+         WHERE workspace_id = ? AND revision = ? AND snapshot_type = 'autosave'`
+      ).bind(workspaceId, expectedRevision)
+    );
+  }
+
+  await env.DB.batch(batchStatements);
 
   await pruneRetentionHistory(env.DB, env, workspaceId, newRevision);
 

@@ -154,6 +154,12 @@
       stockMeta: {
         baselineDate: raw.stockMeta.baselineDate || '2026-12-09',
         includeBaselineDay: raw.stockMeta.includeBaselineDay !== undefined ? Boolean(raw.stockMeta.includeBaselineDay) : true,
+        ...(typeof raw.stockMeta.baselineCutoffAt === 'number' && Number.isFinite(raw.stockMeta.baselineCutoffAt) && raw.stockMeta.baselineCutoffAt > 0
+          ? { baselineCutoffAt: Math.trunc(raw.stockMeta.baselineCutoffAt) }
+          : {}),
+        ...(typeof raw.stockMeta.uploadedAt === 'number' && Number.isFinite(raw.stockMeta.uploadedAt) && raw.stockMeta.uploadedAt > 0
+          ? { uploadedAt: Math.trunc(raw.stockMeta.uploadedAt) }
+          : {}),
       },
     };
     const totalOutgoingQty = normalized.entries.reduce((s, e) => s + (Number(e.quantity) || 0), 0);
