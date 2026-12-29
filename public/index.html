@@ -791,6 +791,7 @@
             <input type="checkbox" id="stockIncludeBaselineDay" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
             Deduct challans starting ON this date (checked = Opening stock of date; uncheck for Closing/Updated stocklist)
           </label>
+          <span id="stockBaselineCutoffBadge" class="hidden px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-bold text-[11px]"></span>
           <span class="text-slate-400">• Formula: <strong>Updated Stock = OG Opening + Stock In − Challan Out + G.R.</strong></span>
         </div>
       </div>
@@ -1304,25 +1305,39 @@
             </table>
           </div>
 
-          <div class="flex flex-wrap items-center gap-4 text-xs">
-            <label class="inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300">
-              <input type="radio" name="stockImportMode" value="replace" checked class="text-brand-600" /> Replace existing Stock Master
+          <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 text-xs">
+            <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">
+              <input type="radio" name="stockImportMode" value="replace" checked class="text-brand-600" /> Upload Updated OG Stocklist (Full Snapshot &amp; New Baseline)
             </label>
-            <label class="inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300">
-              <input type="radio" name="stockImportMode" value="merge" class="text-brand-600" /> Merge / Update matching SKUs
+            <label class="inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input type="radio" name="stockImportMode" value="merge" class="text-brand-600" /> Add New SKUs Only (Partial File — Keep Existing Stock &amp; Baseline)
+            </label>
+          </div>
+
+          <!-- Omitted Existing SKUs Guard (LEDGER-V5-FIX-002) -->
+          <div id="stockImportOmittedBox" class="hidden p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 text-xs text-amber-900 dark:text-amber-200 space-y-2">
+            <div id="stockImportOmittedTitle" class="font-extrabold"></div>
+            <div id="stockImportOmittedList" class="text-[11px] font-mono"></div>
+            <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer">
+              <input type="checkbox" id="stockImportPreserveOmitted" checked class="rounded border-amber-400 text-brand-600 focus:ring-brand-500" />
+              Preserve omitted existing SKUs at their current closing stock (recommended — do not silently remove)
+            </label>
+            <label id="stockImportConfirmRemoveOmittedWrap" class="hidden items-center gap-1.5 font-bold text-rose-700 dark:text-rose-300 cursor-pointer">
+              <input type="checkbox" id="stockImportConfirmRemoveOmitted" class="rounded border-rose-400 text-rose-600 focus:ring-rose-500" />
+              <span id="stockImportConfirmRemoveOmittedText">I confirm intentionally removing omitted SKUs from Stock Master</span>
             </label>
           </div>
 
           <!-- Baseline Date & Double-Deduction Guard (LEDGER-V5-FIX-002) -->
-          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2.5 text-xs">
-            <div class="flex flex-wrap items-center gap-3">
+          <div id="stockImportBaselineSection" class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2.5 text-xs">
+            <div id="stockImportBaselineControlsRow" class="flex flex-wrap items-center gap-3">
               <div class="flex items-center gap-2">
                 <label for="stockImportBaselineDate" class="font-bold text-slate-700 dark:text-slate-200">Snapshot As-Of Date:</label>
                 <input type="date" id="stockImportBaselineDate" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs font-bold text-slate-900 dark:text-white" />
               </div>
               <label class="inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
                 <input type="checkbox" id="stockImportIncludeBaselineDay" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
-                Deduct challans starting ON this date (uncheck if file is Closing stock of this date)
+                Deduct challans starting ON this date (uncheck for Updated/Closing stock snapshot)
               </label>
             </div>
             <div id="stockImportBaselineNotice" class="p-2.5 rounded-lg text-[11px] font-semibold"></div>
@@ -1683,12 +1698,14 @@
             }
             state.stockMaster = Array.isArray(payload.stockMaster) ? payload.stockMaster : [];
             state.physicalCounts = payload.physicalCounts && typeof payload.physicalCounts === 'object' ? payload.physicalCounts : {};
-            state.stockMeta = payload.stockMeta && typeof payload.stockMeta === 'object'
-              ? {
-                  baselineDate: payload.stockMeta.baselineDate || '2026-12-09',
-                  includeBaselineDay: payload.stockMeta.includeBaselineDay !== undefined ? Boolean(payload.stockMeta.includeBaselineDay) : true,
-                }
-              : { baselineDate: '2026-12-09', includeBaselineDay: true };
+            state.stockMeta = window.StockOutV5StockBaseline
+              ? window.StockOutV5StockBaseline.normalizeStockMeta(payload.stockMeta)
+              : (payload.stockMeta && typeof payload.stockMeta === 'object'
+                ? {
+                    baselineDate: payload.stockMeta.baselineDate || '2026-12-09',
+                    includeBaselineDay: payload.stockMeta.includeBaselineDay !== undefined ? Boolean(payload.stockMeta.includeBaselineDay) : true,
+                  }
+                : { baselineDate: '2026-12-09', includeBaselineDay: true });
           }
 
           if (opts.persistLocalStorage) {
@@ -1788,10 +1805,12 @@
         state.physicalCounts = readStorage(STORAGE_KEYS.PHYSICAL, {});
         const savedMeta = readStorage(STORAGE_KEYS.STOCK_META, null);
         if (savedMeta && typeof savedMeta === 'object') {
-          state.stockMeta = {
-            baselineDate: savedMeta.baselineDate || '2026-12-09',
-            includeBaselineDay: savedMeta.includeBaselineDay !== undefined ? Boolean(savedMeta.includeBaselineDay) : true,
-          };
+          state.stockMeta = window.StockOutV5StockBaseline
+            ? window.StockOutV5StockBaseline.normalizeStockMeta(savedMeta)
+            : {
+                baselineDate: savedMeta.baselineDate || '2026-12-09',
+                includeBaselineDay: savedMeta.includeBaselineDay !== undefined ? Boolean(savedMeta.includeBaselineDay) : true,
+              };
         }
       }
 
@@ -1973,7 +1992,11 @@
       // =========================================================================
       // STOCK RECONCILIATION & MASTER LOOKUPS
       // =========================================================================
-      function isDateAfterBaseline(dateStr) {
+      function isDateAfterBaseline(recordOrDate) {
+        if (window.StockOutV5StockBaseline && typeof window.StockOutV5StockBaseline.isTransactionInBaselineWindow === 'function') {
+          return window.StockOutV5StockBaseline.isTransactionInBaselineWindow(recordOrDate, state.stockMeta);
+        }
+        const dateStr = recordOrDate && typeof recordOrDate === 'object' ? recordOrDate.date : recordOrDate;
         const base = state.stockMeta.baselineDate || '2026-12-09';
         if (!dateStr) return true;
         return state.stockMeta.includeBaselineDay ? dateStr >= base : dateStr > base;
@@ -2009,7 +2032,7 @@
         const unlistedMap = new Map();
 
         state.stockIn.forEach(rec => {
-          if (!isDateAfterBaseline(rec.date)) return;
+          if (!isDateAfterBaseline(rec)) return;
           const norm = normalizeCode(rec.productCode);
           if (!norm) return;
           if (skuMap.has(norm)) {
@@ -2023,7 +2046,7 @@
         });
 
         state.entries.forEach(ent => {
-          if (!isDateAfterBaseline(ent.date)) return;
+          if (!isDateAfterBaseline(ent)) return;
           const norm = normalizeCode(ent.productCode);
           if (!norm) return;
           if (skuMap.has(norm)) {
@@ -2037,7 +2060,7 @@
         });
 
         state.returns.forEach(ret => {
-          if (!isDateAfterBaseline(ret.date)) return;
+          if (!isDateAfterBaseline(ret)) return;
           const norm = normalizeCode(ret.productCode);
           if (!norm) return;
           if (skuMap.has(norm)) {
@@ -3352,8 +3375,18 @@
       function renderStockTab() {
         const baseInput = document.getElementById('stockBaselineDate');
         const incCheck = document.getElementById('stockIncludeBaselineDay');
+        const cutoffBadge = document.getElementById('stockBaselineCutoffBadge');
         if (baseInput) baseInput.value = state.stockMeta.baselineDate || '2026-12-09';
         if (incCheck) incCheck.checked = state.stockMeta.includeBaselineDay !== undefined ? Boolean(state.stockMeta.includeBaselineDay) : true;
+        if (cutoffBadge) {
+          const helper = window.StockOutV5StockBaseline;
+          if (!state.stockMeta.includeBaselineDay && helper && helper.isValidEpochMs(state.stockMeta.baselineCutoffAt)) {
+            cutoffBadge.textContent = `Snapshot Cutoff: ${helper.formatIstTime(state.stockMeta.baselineCutoffAt)}`;
+            cutoffBadge.classList.remove('hidden');
+          } else {
+            cutoffBadge.classList.add('hidden');
+          }
+        }
 
         const { rows, unlisted } = computeStockReconciliation();
 
@@ -3979,25 +4012,86 @@
       function initializeStockImportBaselineControls() {
         const dateInp = document.getElementById('stockImportBaselineDate');
         const incChk = document.getElementById('stockImportIncludeBaselineDay');
+        const controlsRow = document.getElementById('stockImportBaselineControlsRow');
+        const preserveChk = document.getElementById('stockImportPreserveOmitted');
+        const confirmRmChk = document.getElementById('stockImportConfirmRemoveOmitted');
         if (!dateInp || !incChk) return;
+
         const mode = document.querySelector('input[name="stockImportMode"]:checked')?.value || 'replace';
         const helper = window.StockOutV5StockBaseline;
-        if (helper && typeof helper.recommendImportBaseline === 'function') {
-          const rec = helper.recommendImportBaseline({
-            mode,
-            currentStockMeta: state.stockMeta,
-            entries: state.entries,
-            stockIn: state.stockIn,
-            returns: state.returns,
-            todayIso: todayIso(),
-          });
-          dateInp.value = rec.baselineDate;
-          incChk.checked = Boolean(rec.includeBaselineDay);
+        if (preserveChk) preserveChk.checked = true;
+        if (confirmRmChk) confirmRmChk.checked = false;
+
+        if (mode !== 'replace') {
+          if (controlsRow) controlsRow.classList.add('hidden');
         } else {
-          dateInp.value = state.stockMeta.baselineDate || '2026-12-09';
-          incChk.checked = Boolean(state.stockMeta.includeBaselineDay);
+          if (controlsRow) controlsRow.classList.remove('hidden');
+          if (helper && typeof helper.recommendImportBaseline === 'function') {
+            const rec = helper.recommendImportBaseline({
+              mode,
+              currentStockMeta: state.stockMeta,
+              entries: state.entries,
+              stockIn: state.stockIn,
+              returns: state.returns,
+              now: new Date(),
+            });
+            dateInp.value = rec.baselineDate;
+            incChk.checked = Boolean(rec.includeBaselineDay);
+          } else {
+            dateInp.value = todayIso();
+            incChk.checked = false;
+          }
         }
+        updateStockImportOmittedUI();
         updateStockImportBaselineNotice();
+      }
+
+      function updateStockImportOmittedUI() {
+        const box = document.getElementById('stockImportOmittedBox');
+        const title = document.getElementById('stockImportOmittedTitle');
+        const list = document.getElementById('stockImportOmittedList');
+        const preserveChk = document.getElementById('stockImportPreserveOmitted');
+        const confirmWrap = document.getElementById('stockImportConfirmRemoveOmittedWrap');
+        const confirmChk = document.getElementById('stockImportConfirmRemoveOmitted');
+        const confirmTxt = document.getElementById('stockImportConfirmRemoveOmittedText');
+        const confirmBtn = document.getElementById('confirmStockImportBtn');
+        const mode = document.querySelector('input[name="stockImportMode"]:checked')?.value || 'replace';
+        const helper = window.StockOutV5StockBaseline;
+        const hasPending = Array.isArray(state.pendingStockImport) && state.pendingStockImport.length > 0;
+
+        if (!box || !helper || typeof helper.analyzeOmittedSkus !== 'function' || mode !== 'replace' || !hasPending) {
+          if (box) box.classList.add('hidden');
+          if (confirmBtn) confirmBtn.disabled = !hasPending;
+          return;
+        }
+
+        const { omittedSkus } = helper.analyzeOmittedSkus(state.stockMaster, state.pendingStockImport);
+        if (omittedSkus.length === 0) {
+          box.classList.add('hidden');
+          if (confirmBtn) confirmBtn.disabled = !hasPending;
+          return;
+        }
+
+        box.classList.remove('hidden');
+        if (title) {
+          title.textContent = `Omitted SKU Guard: ${omittedSkus.length} existing SKU${omittedSkus.length === 1 ? '' : 's'} not found in this uploaded file`;
+        }
+        if (list) {
+          const sample = omittedSkus.slice(0, 12).map(s => s.productCode).join(', ');
+          list.textContent = sample + (omittedSkus.length > 12 ? ` (+${omittedSkus.length - 12} more)` : '');
+        }
+        const preserve = preserveChk ? Boolean(preserveChk.checked) : true;
+        if (confirmWrap) {
+          confirmWrap.classList.toggle('hidden', preserve);
+          confirmWrap.classList.toggle('inline-flex', !preserve);
+        }
+        if (confirmTxt) {
+          confirmTxt.textContent = `I confirm intentionally removing ${omittedSkus.length} omitted SKU${omittedSkus.length === 1 ? '' : 's'} from Stock Master`;
+        }
+        if (confirmBtn) {
+          const removalConfirmed = preserve || Boolean(confirmChk && confirmChk.checked);
+          confirmBtn.disabled = !hasPending || !removalConfirmed;
+        }
       }
 
       function updateStockImportBaselineNotice() {
@@ -4006,34 +4100,52 @@
         const notice = document.getElementById('stockImportBaselineNotice');
         if (!dateInp || !incChk || !notice) return;
 
-        const chosenMeta = {
-          baselineDate: dateInp.value || state.stockMeta.baselineDate || '2026-12-09',
-          includeBaselineDay: Boolean(incChk.checked),
-        };
+        const mode = document.querySelector('input[name="stockImportMode"]:checked')?.value || 'replace';
         const helper = window.StockOutV5StockBaseline;
         if (!helper || typeof helper.analyzeBaselineImpact !== 'function') return;
+
+        if (mode !== 'replace') {
+          const analysis = helper.analyzeOmittedSkus(state.stockMaster, state.pendingStockImport || []);
+          notice.className = 'p-2.5 rounded-lg text-[11px] font-semibold bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-sky-900 dark:text-sky-200';
+          notice.innerHTML =
+            `Partial SKU Addition Mode: <strong>${formatNum(analysis.newSkus.length)}</strong> brand-new SKU${analysis.newSkus.length === 1 ? '' : 's'} will be added ` +
+            `(<strong>${formatNum(analysis.existingMatches.length)}</strong> already-existing SKU${analysis.existingMatches.length === 1 ? '' : 's'} left untouched). ` +
+            `Existing inventory and baseline date (<strong>${escapeHtml(formatDisplayDate(state.stockMeta.baselineDate || '2026-12-09'))}</strong>) will NOT be changed.`;
+          return;
+        }
+
+        const now = new Date();
+        const previewMeta = helper.resolveImportStockMeta({
+          mode: 'replace',
+          currentStockMeta: state.stockMeta,
+          selectedBaselineDate: dateInp.value || helper.getIstDateIso(now),
+          selectedIncludeBaselineDay: Boolean(incChk.checked),
+          now,
+        });
 
         const impact = helper.analyzeBaselineImpact({
           entries: state.entries,
           stockIn: state.stockIn,
           returns: state.returns,
-          stockMeta: chosenMeta,
+          stockMeta: previewMeta,
         });
-        const ruleLabel = chosenMeta.includeBaselineDay
-          ? `on & after ${formatDisplayDate(chosenMeta.baselineDate)}`
-          : `strictly after ${formatDisplayDate(chosenMeta.baselineDate)}`;
+        const cutoffNote = previewMeta.baselineCutoffAt
+          ? `after ${helper.formatIstTime(previewMeta.baselineCutoffAt)} on ${formatDisplayDate(previewMeta.baselineDate)}`
+          : (previewMeta.includeBaselineDay
+              ? `on & after ${formatDisplayDate(previewMeta.baselineDate)}`
+              : `strictly after ${formatDisplayDate(previewMeta.baselineDate)}`);
 
         if (impact.totalAffectedTxns > 0) {
           notice.className = 'p-2.5 rounded-lg text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200';
           notice.innerHTML =
             `Warning: <strong>${formatNum(impact.outgoingCount)}</strong> existing outgoing entries (${formatNum(impact.outgoingQty)} pcs), ` +
             `<strong>${formatNum(impact.stockInCount)}</strong> stock-in (${formatNum(impact.stockInQty)} pcs), and ` +
-            `<strong>${formatNum(impact.returnCount)}</strong> goods returns (${formatNum(impact.returnQty)} pcs) fall ${escapeHtml(ruleLabel)} and WILL be applied on top of this uploaded stocklist. ` +
-            `If this file already reflects those movements, set As-Of Date to <strong>${escapeHtml(formatDisplayDate(impact.latestTxnDate || todayIso()))}</strong> and uncheck "Deduct challans starting ON this date" to avoid double-counting.`;
+            `<strong>${formatNum(impact.returnCount)}</strong> goods returns (${formatNum(impact.returnQty)} pcs) fall ${escapeHtml(cutoffNote)} and WILL be applied on top of this uploaded stocklist. ` +
+            `If this file already reflects those movements, confirm the As-Of Date and uncheck "Deduct challans starting ON this date".`;
         } else {
           notice.className = 'p-2.5 rounded-lg text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200';
           notice.innerHTML =
-            `Clean baseline: <strong>0</strong> existing historical transactions fall ${escapeHtml(ruleLabel)}. Uploaded quantities will be preserved exactly until new entries are recorded after this baseline.`;
+            `Clean baseline: <strong>0</strong> existing historical transactions fall ${escapeHtml(cutoffNote)}. Uploaded quantities will be preserved exactly, and new entries recorded ${escapeHtml(cutoffNote)} will be applied normally.`;
         }
       }
 
@@ -4176,51 +4288,118 @@
         `).join('');
 
         confirmBtn.disabled = parsed.length === 0;
+        updateStockImportOmittedUI();
+        updateStockImportBaselineNotice();
+      }
+
+      function savePreStockImportCheckpoint(mode) {
+        try {
+          const key = 'stockout_v5_pre_stock_import_checkpoints';
+          const prev = JSON.parse(localStorage.getItem(key) || '[]');
+          const list = Array.isArray(prev) ? prev : [];
+          list.unshift({
+            savedAt: Date.now(),
+            reason: 'pre_stock_import',
+            mode,
+            stockMaster: state.stockMaster,
+            stockMeta: state.stockMeta,
+          });
+          localStorage.setItem(key, JSON.stringify(list.slice(0, 5)));
+        } catch (e) {}
       }
 
       function confirmStockMasterImport() {
         if (!state.pendingStockImport || state.pendingStockImport.length === 0) return;
         const mode = document.querySelector('input[name="stockImportMode"]:checked')?.value || 'replace';
+        const helper = window.StockOutV5StockBaseline;
+        const preserveOmitted = document.getElementById('stockImportPreserveOmitted')?.checked !== false;
+        const confirmRemoveOmitted = Boolean(document.getElementById('stockImportConfirmRemoveOmitted')?.checked);
 
-        const mergedMap = new Map();
-        if (mode === 'merge') {
-          state.stockMaster.forEach(item => {
-            mergedMap.set(normalizeCode(item.productCode), { ...item });
-          });
+        if (mode === 'replace' && !preserveOmitted && helper && typeof helper.analyzeOmittedSkus === 'function') {
+          const { omittedSkus } = helper.analyzeOmittedSkus(state.stockMaster, state.pendingStockImport);
+          if (omittedSkus.length > 0 && !confirmRemoveOmitted) {
+            showToast('Confirm removal of omitted SKUs or check "Preserve omitted existing SKUs".', 'error');
+            return;
+          }
         }
 
-        state.pendingStockImport.forEach(item => {
-          const norm = normalizeCode(item.productCode);
-          if (mergedMap.has(norm)) {
-            const existing = mergedMap.get(norm);
-            existing.openingQty += item.openingQty;
-            if (!existing.brand && item.brand) existing.brand = item.brand;
-          } else {
-            mergedMap.set(norm, { ...item });
-          }
-        });
+        // 1. Save local recoverable checkpoint BEFORE any mutation
+        savePreStockImportCheckpoint(mode);
 
-        state.stockMaster = Array.from(mergedMap.values());
-        const importDateInp = document.getElementById('stockImportBaselineDate');
-        const importIncChk = document.getElementById('stockImportIncludeBaselineDay');
-        if (importDateInp && importIncChk) {
-          const helper = window.StockOutV5StockBaseline;
-          const nextMeta = helper && typeof helper.applyStockImportBaseline === 'function'
-            ? helper.applyStockImportBaseline(state.stockMeta, {
-                baselineDate: importDateInp.value,
-                includeBaselineDay: importIncChk.checked,
+        // 2. Capture current computed closing stock before mutating (used to carry forward omitted SKUs safely)
+        const currentRec = computeStockReconciliation();
+        let nextStockMaster;
+        let importStats = { addedCount: 0, skippedExistingCount: 0, preservedOmittedCount: 0, removedOmittedCount: 0 };
+
+        if (helper && typeof helper.buildMergedStockMaster === 'function') {
+          const built = helper.buildMergedStockMaster({
+            mode,
+            currentStockMaster: state.stockMaster,
+            currentClosingMap: currentRec.skuMap,
+            pendingStockImport: state.pendingStockImport,
+            preserveOmitted,
+          });
+          nextStockMaster = built.stockMaster;
+          importStats = built;
+        } else {
+          const mergedMap = new Map();
+          if (mode === 'merge') {
+            state.stockMaster.forEach(item => {
+              mergedMap.set(normalizeCode(item.productCode), { ...item });
+            });
+          }
+          state.pendingStockImport.forEach(item => {
+            const norm = normalizeCode(item.productCode);
+            if (!mergedMap.has(norm)) mergedMap.set(norm, { ...item });
+          });
+          nextStockMaster = Array.from(mergedMap.values());
+        }
+
+        // 3. Resolve baseline metadata (replace sets confirmed baseline + cutoff; partial preserves existing baseline)
+        if (mode === 'replace') {
+          const importDateInp = document.getElementById('stockImportBaselineDate');
+          const importIncChk = document.getElementById('stockImportIncludeBaselineDay');
+          const nextMeta = helper && typeof helper.resolveImportStockMeta === 'function'
+            ? helper.resolveImportStockMeta({
+                mode: 'replace',
+                currentStockMeta: state.stockMeta,
+                selectedBaselineDate: importDateInp ? importDateInp.value : '',
+                selectedIncludeBaselineDay: importIncChk ? importIncChk.checked : false,
+                now: new Date(),
               })
             : {
-                baselineDate: importDateInp.value || state.stockMeta.baselineDate || '2026-12-09',
-                includeBaselineDay: Boolean(importIncChk.checked),
+                baselineDate: (importDateInp && importDateInp.value) || todayIso(),
+                includeBaselineDay: Boolean(importIncChk && importIncChk.checked),
               };
           state.stockMeta = nextMeta;
-          saveStorage(STORAGE_KEYS.STOCK_META, state.stockMeta);
         }
-        saveStorage(STORAGE_KEYS.STOCK, state.stockMaster);
+
+        state.stockMaster = nextStockMaster;
+
+        // 4. Persist atomically & notify cloud sync (with stock_import checkpoint trigger for full snapshots)
+        const isCloudMode = window.StockOutV5Sync && window.StockOutV5Sync.getState().mode === 'cloud';
+        if (!isCloudMode) {
+          try {
+            localStorage.setItem(STORAGE_KEYS.STOCK_META, JSON.stringify(state.stockMeta));
+            localStorage.setItem(STORAGE_KEYS.STOCK, JSON.stringify(state.stockMaster));
+          } catch (e) {
+            saveStorage(STORAGE_KEYS.STOCK_META, state.stockMeta);
+            saveStorage(STORAGE_KEYS.STOCK, state.stockMaster);
+          }
+        }
+        scheduleV5MutationNotify(mode === 'replace' ? 'stock_import' : 'autosave');
+
         document.getElementById('stockImportModal').classList.add('hidden');
         refreshAllViews();
-        showToast(`Loaded ${state.stockMaster.length} SKUs into Stock Master (Baseline: ${formatDisplayDate(state.stockMeta.baselineDate)})`, 'success');
+
+        if (mode === 'replace') {
+          const extra = importStats.preservedOmittedCount > 0
+            ? ` • ${importStats.preservedOmittedCount} omitted SKU(s) preserved`
+            : '';
+          showToast(`Loaded ${state.stockMaster.length} SKUs (Baseline: ${formatDisplayDate(state.stockMeta.baselineDate)}${extra})`, 'success');
+        } else {
+          showToast(`Added ${importStats.addedCount} new SKU(s) without changing existing stock or baseline`, 'success');
+        }
       }
 
       function normalizeImportedDate(val, preferDmy = true) {
@@ -4760,12 +4939,18 @@
         });
 
         document.getElementById('stockBaselineDate')?.addEventListener('change', e => {
-          state.stockMeta.baselineDate = e.target.value || '2026-12-09';
+          state.stockMeta = {
+            baselineDate: e.target.value || '2026-12-09',
+            includeBaselineDay: Boolean(state.stockMeta.includeBaselineDay),
+          };
           saveStorage(STORAGE_KEYS.STOCK_META, state.stockMeta);
           refreshAllViews();
         });
         document.getElementById('stockIncludeBaselineDay')?.addEventListener('change', e => {
-          state.stockMeta.includeBaselineDay = e.target.checked;
+          state.stockMeta = {
+            baselineDate: state.stockMeta.baselineDate || '2026-12-09',
+            includeBaselineDay: e.target.checked,
+          };
           saveStorage(STORAGE_KEYS.STOCK_META, state.stockMeta);
           refreshAllViews();
         });
@@ -4793,6 +4978,8 @@
         document.querySelectorAll('input[name="stockImportMode"]').forEach(rad => rad.addEventListener('change', initializeStockImportBaselineControls));
         document.getElementById('stockImportBaselineDate')?.addEventListener('change', updateStockImportBaselineNotice);
         document.getElementById('stockImportIncludeBaselineDay')?.addEventListener('change', updateStockImportBaselineNotice);
+        document.getElementById('stockImportPreserveOmitted')?.addEventListener('change', updateStockImportOmittedUI);
+        document.getElementById('stockImportConfirmRemoveOmitted')?.addEventListener('change', updateStockImportOmittedUI);
         document.getElementById('closeStockImportModalBtn')?.addEventListener('click', () => document.getElementById('stockImportModal').classList.add('hidden'));
         document.getElementById('cancelStockImportBtn')?.addEventListener('click', () => document.getElementById('stockImportModal').classList.add('hidden'));
         document.getElementById('confirmStockImportBtn')?.addEventListener('click', confirmStockMasterImport);

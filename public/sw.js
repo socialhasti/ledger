@@ -4,7 +4,7 @@
  * NEVER caches /api/* responses or any private user/workspace data.
  */
 
-const CACHE_NAME = 'stockout-ledger-v5-shell-3';
+const CACHE_NAME = 'stockout-ledger-v5-shell-4';
 const APP_SHELL_ASSETS = [
   '/',
   '/index.html',

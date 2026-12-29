@@ -190,9 +190,23 @@ export function validateLedgerPayload(raw, maxBytes = DEFAULT_MAX_PAYLOAD_BYTES)
     }
   }
 
-  // Validate stockMeta
+  // Validate stockMeta (backward-compatible with Backup 3.0 + optional cutoff/upload timestamps)
   if (raw.stockMeta.baselineDate && !isIsoDate(raw.stockMeta.baselineDate)) {
     errors.push('stockMeta.baselineDate must be YYYY-MM-DD.');
+  }
+  if (
+    raw.stockMeta.baselineCutoffAt !== undefined &&
+    raw.stockMeta.baselineCutoffAt !== null &&
+    (!isFiniteInt(Number(raw.stockMeta.baselineCutoffAt)) || Number(raw.stockMeta.baselineCutoffAt) <= 0)
+  ) {
+    errors.push('stockMeta.baselineCutoffAt must be a positive integer epoch timestamp.');
+  }
+  if (
+    raw.stockMeta.uploadedAt !== undefined &&
+    raw.stockMeta.uploadedAt !== null &&
+    (!isFiniteInt(Number(raw.stockMeta.uploadedAt)) || Number(raw.stockMeta.uploadedAt) <= 0)
+  ) {
+    errors.push('stockMeta.uploadedAt must be a positive integer epoch timestamp.');
   }
 
   if (errors.length > 0) {
@@ -215,6 +229,18 @@ export function validateLedgerPayload(raw, maxBytes = DEFAULT_MAX_PAYLOAD_BYTES)
         raw.stockMeta.includeBaselineDay !== undefined
           ? Boolean(raw.stockMeta.includeBaselineDay)
           : true,
+      ...(raw.stockMeta.baselineCutoffAt !== undefined &&
+      raw.stockMeta.baselineCutoffAt !== null &&
+      Number.isFinite(Number(raw.stockMeta.baselineCutoffAt)) &&
+      Number(raw.stockMeta.baselineCutoffAt) > 0
+        ? { baselineCutoffAt: Math.trunc(Number(raw.stockMeta.baselineCutoffAt)) }
+        : {}),
+      ...(raw.stockMeta.uploadedAt !== undefined &&
+      raw.stockMeta.uploadedAt !== null &&
+      Number.isFinite(Number(raw.stockMeta.uploadedAt)) &&
+      Number(raw.stockMeta.uploadedAt) > 0
+        ? { uploadedAt: Math.trunc(Number(raw.stockMeta.uploadedAt)) }
+        : {}),
     },
   };
 
@@ -245,10 +271,29 @@ export function computeStockReconciliation(ledger) {
     ledger.stockMeta?.includeBaselineDay !== undefined
       ? Boolean(ledger.stockMeta.includeBaselineDay)
       : true;
+  const rawCutoff = ledger.stockMeta?.baselineCutoffAt;
+  const baselineCutoffAt =
+    typeof rawCutoff === 'number' && Number.isFinite(rawCutoff) && rawCutoff > 0
+      ? Math.trunc(rawCutoff)
+      : null;
 
-  const isAfter = (dateStr) => {
+  const isAfter = (record) => {
+    const dateStr = record && typeof record === 'object' ? record.date : record;
     if (!dateStr) return true;
-    return includeBaselineDay ? dateStr >= base : dateStr > base;
+    if (dateStr > base) return true;
+    if (dateStr < base) return false;
+    if (includeBaselineDay) return true;
+    if (
+      baselineCutoffAt !== null &&
+      record &&
+      typeof record === 'object' &&
+      typeof record.createdAt === 'number' &&
+      Number.isFinite(record.createdAt) &&
+      record.createdAt > 0
+    ) {
+      return record.createdAt > baselineCutoffAt;
+    }
+    return false;
   };
 
   const skuMap = new Map();
@@ -282,7 +327,7 @@ export function computeStockReconciliation(ledger) {
   };
 
   for (const rec of ledger.stockIn || []) {
-    if (!isAfter(rec.date)) continue;
+    if (!isAfter(rec)) continue;
     const norm = normalizeCode(rec.productCode);
     if (!norm) continue;
     const qty = Number(rec.quantity) || 0;
@@ -291,7 +336,7 @@ export function computeStockReconciliation(ledger) {
   }
 
   for (const ent of ledger.entries || []) {
-    if (!isAfter(ent.date)) continue;
+    if (!isAfter(ent)) continue;
     const norm = normalizeCode(ent.productCode);
     if (!norm) continue;
     const qty = Number(ent.quantity) || 0;
@@ -300,7 +345,7 @@ export function computeStockReconciliation(ledger) {
   }
 
   for (const ret of ledger.returns || []) {
-    if (!isAfter(ret.date)) continue;
+    if (!isAfter(ret)) continue;
     const norm = normalizeCode(ret.productCode);
     if (!norm) continue;
     const qty = Number(ret.quantity) || 0;
